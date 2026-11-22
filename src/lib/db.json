@@ -232,7 +232,7 @@
       "malayalamName": "ഖുർആൻ പാരായണം",
       "type": "individual",
       "order": 7,
-      "status": "Pending",
+      "status": "Completed",
       "gradeEligible": true
     },
     {
@@ -484,9 +484,69 @@
       "itemId": "i01",
       "zoneId": "z03",
       "position": 3
+    },
+    {
+      "id": "r_1795372304021_n6di",
+      "itemId": "i07",
+      "zoneId": "z04",
+      "position": 1,
+      "grade": null
+    },
+    {
+      "id": "r_1795372304021_9aoz",
+      "itemId": "i07",
+      "zoneId": "z01",
+      "position": 2,
+      "grade": null
+    },
+    {
+      "id": "r_1795372304021_aopv",
+      "itemId": "i07",
+      "zoneId": "z11",
+      "position": 3,
+      "grade": null
+    },
+    {
+      "id": "r_1795372988749_av7z",
+      "itemId": "i09",
+      "zoneId": "z03",
+      "position": 1,
+      "grade": null
+    },
+    {
+      "id": "r_1795372988749_ozo5",
+      "itemId": "i09",
+      "zoneId": "z02",
+      "position": 2,
+      "grade": null
+    },
+    {
+      "id": "r_1795373000150_qvea",
+      "itemId": "i10",
+      "zoneId": "z01",
+      "position": 1,
+      "grade": null
+    },
+    {
+      "id": "r_1795373000150_3nwq",
+      "itemId": "i10",
+      "zoneId": "z05",
+      "position": 2,
+      "grade": null
     }
   ],
   "news": [
+    {
+      "id": "n_1795372304021",
+      "title": "Results Announced: Quran Recitation",
+      "titleMl": "ഫലപ്രഖ്യാപനം: ഖുർആൻ പാരായണം",
+      "content": "Results have been announced for Quran Recitation (Individual). Check the leaderboard and details tab.",
+      "contentMl": "ഖുർആൻ പാരായണം മത്സര ഫലം പ്രഖ്യാപിച്ചു. വിശദ വിവരങ്ങൾ സ്കോർബോർഡിൽ പരിശോധിക്കുക.",
+      "isFlash": true,
+      "isPinned": true,
+      "category": "announcement",
+      "createdAt": "2026-11-22T18:31:44.021Z"
+    },
     {
       "id": "n02",
       "title": "Stage Change for Mappilappattu",
