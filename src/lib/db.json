@@ -3,7 +3,7 @@
     "name": "Sargamela 2026-27",
     "edition": "2026-27",
     "organizer": "MSM Kozhikode South",
-    "status": "Upcoming",
+    "status": "Live",
     "totalZones": 12,
     "totalCategories": 5,
     "contactEmail": "msm.kozhikodesouth@gmail.com",
@@ -29,73 +29,97 @@
       "id": "z01",
       "name": "athanikkal",
       "displayName": "Athanikkal",
-      "malayalamName": "അത്തോളി"
+      "malayalamName": "അത്തോളി",
+      "order": 1,
+      "active": true
     },
     {
       "id": "z02",
       "name": "kadalundi",
       "displayName": "Kadalundi",
-      "malayalamName": "കടലുണ്ടി"
+      "malayalamName": "കടലുണ്ടി",
+      "order": 2,
+      "active": true
     },
     {
       "id": "z03",
       "name": "anangadi",
       "displayName": "Anangadi",
-      "malayalamName": "ആനങ്ങാടി"
+      "malayalamName": "ആനങ്ങാടി",
+      "order": 3,
+      "active": true
     },
     {
       "id": "z04",
       "name": "beypore",
       "displayName": "Beypore",
-      "malayalamName": "ബേപ്പൂർ"
+      "malayalamName": "ബേപ്പൂർ",
+      "order": 4,
+      "active": true
     },
     {
       "id": "z05",
       "name": "chaliyam",
       "displayName": "Chaliyam",
-      "malayalamName": "ചാലിയം"
+      "malayalamName": "ചാലിയം",
+      "order": 5,
+      "active": true
     },
     {
       "id": "z06",
       "name": "kunnathpadi",
       "displayName": "Kunnathpadi",
-      "malayalamName": "കുന്നത്തുപ്പടി"
+      "malayalamName": "കുന്നത്തുപ്പടി",
+      "order": 6,
+      "active": true
     },
     {
       "id": "z07",
       "name": "feroke",
       "displayName": "Feroke",
-      "malayalamName": "ഫറോക്ക്"
+      "malayalamName": "ഫറോക്ക്",
+      "order": 7,
+      "active": true
     },
     {
       "id": "z08",
       "name": "kallayi",
       "displayName": "Kallayi",
-      "malayalamName": "കല്ലായി"
+      "malayalamName": "കല്ലായി",
+      "order": 8,
+      "active": true
     },
     {
       "id": "z09",
       "name": "mankavu",
       "displayName": "Mankavu",
-      "malayalamName": "മൺകാവ്"
+      "malayalamName": "മൺകാവ്",
+      "order": 9,
+      "active": true
     },
     {
       "id": "z10",
       "name": "chunkam",
       "displayName": "Chunkam",
-      "malayalamName": "ചുങ്കം"
+      "malayalamName": "ചുങ്കം",
+      "order": 10,
+      "active": true
     },
     {
       "id": "z11",
       "name": "thiruthiyad",
       "displayName": "Thiruthiyad",
-      "malayalamName": "തിരുത്തിയാട്"
+      "malayalamName": "തിരുത്തിയാട്",
+      "order": 11,
+      "active": true
     },
     {
       "id": "z12",
       "name": "valiyangadi",
       "displayName": "Valiyangadi",
-      "malayalamName": "വലിയങ്ങാടി"
+      "malayalamName": "വലിയങ്ങാടി",
+      "order": 12,
+      "active": true
     }
   ],
   "categories": [
@@ -104,35 +128,40 @@
       "name": "Kids",
       "malayalamName": "കുട്ടികൾ",
       "ageGroup": "5-8 years",
-      "showTotal": true
+      "showTotal": true,
+      "order": 1
     },
     {
       "id": "c02",
       "name": "Children",
       "malayalamName": "ബാലർ",
       "ageGroup": "9-11 years",
-      "showTotal": true
+      "showTotal": true,
+      "order": 2
     },
     {
       "id": "c03",
       "name": "Juniors",
       "malayalamName": "ജൂനിയർ",
       "ageGroup": "12-14 years",
-      "showTotal": false
+      "showTotal": false,
+      "order": 3
     },
     {
       "id": "c04",
       "name": "Seniors",
       "malayalamName": "സീനിയർ",
       "ageGroup": "15-18 years",
-      "showTotal": false
+      "showTotal": false,
+      "order": 4
     },
     {
       "id": "c05",
       "name": "General",
       "malayalamName": "ജനറൽ",
       "ageGroup": "All ages",
-      "showTotal": false
+      "showTotal": false,
+      "order": 5
     }
   ],
   "items": [
@@ -141,225 +170,323 @@
       "categoryId": "c01",
       "name": "Quran Recitation",
       "malayalamName": "ഖുർആൻ പാരായണം",
-      "type": "individual"
+      "type": "individual",
+      "order": 1,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i02",
       "categoryId": "c01",
       "name": "Arabic Calligraphy",
       "malayalamName": "അറബി കാലിഗ്രഫി",
-      "type": "individual"
+      "type": "individual",
+      "order": 2,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i03",
       "categoryId": "c01",
       "name": "Drawing",
       "malayalamName": "ചിത്രരചന",
-      "type": "individual"
+      "type": "individual",
+      "order": 3,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i04",
       "categoryId": "c01",
       "name": "Group Song",
       "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
-      "type": "group"
+      "type": "group",
+      "order": 4,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i05",
       "categoryId": "c01",
       "name": "Speech",
       "malayalamName": "പ്രസംഗം",
-      "type": "individual"
+      "type": "individual",
+      "order": 5,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i06",
       "categoryId": "c01",
       "name": "Quiz",
       "malayalamName": "ക്വിസ്",
-      "type": "group"
+      "type": "group",
+      "order": 6,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i07",
       "categoryId": "c02",
       "name": "Quran Recitation",
       "malayalamName": "ഖുർആൻ പാരായണം",
-      "type": "individual"
+      "type": "individual",
+      "order": 7,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i08",
       "categoryId": "c02",
       "name": "Mappilappattu",
       "malayalamName": "മാപ്പിളപ്പാട്ട്",
-      "type": "individual"
+      "type": "individual",
+      "order": 8,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i09",
       "categoryId": "c02",
       "name": "Essay Writing",
       "malayalamName": "ഉപന്യാസ രചന",
-      "type": "individual"
+      "type": "individual",
+      "order": 9,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i10",
       "categoryId": "c02",
       "name": "Group Dance",
       "malayalamName": "ഗ്രൂപ്പ് നൃത്തം",
-      "type": "group"
+      "type": "group",
+      "order": 10,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i11",
       "categoryId": "c02",
       "name": "Drawing",
       "malayalamName": "ചിത്രരചന",
-      "type": "individual"
+      "type": "individual",
+      "order": 11,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i12",
       "categoryId": "c02",
       "name": "Quiz",
       "malayalamName": "ക്വിസ്",
-      "type": "group"
+      "type": "group",
+      "order": 12,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i13",
       "categoryId": "c03",
       "name": "Quran Recitation",
       "malayalamName": "ഖുർആൻ പാരായണം",
-      "type": "individual"
+      "type": "individual",
+      "order": 13,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i14",
       "categoryId": "c03",
       "name": "Mappilappattu",
       "malayalamName": "മാപ്പിളപ്പാട്ട്",
-      "type": "individual"
+      "type": "individual",
+      "order": 14,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i15",
       "categoryId": "c03",
       "name": "Speech",
       "malayalamName": "പ്രസംഗം",
-      "type": "individual"
+      "type": "individual",
+      "order": 15,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i16",
       "categoryId": "c03",
       "name": "Skit",
       "malayalamName": "സ്കിറ്റ്",
-      "type": "group"
+      "type": "group",
+      "order": 16,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i17",
       "categoryId": "c03",
       "name": "Mono Act",
       "malayalamName": "മോണോ ആക്ട്",
-      "type": "individual"
+      "type": "individual",
+      "order": 17,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i18",
       "categoryId": "c03",
       "name": "Group Song",
       "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
-      "type": "group"
+      "type": "group",
+      "order": 18,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i19",
       "categoryId": "c04",
       "name": "Quran Recitation",
       "malayalamName": "ഖുർആൻ പാരായണം",
-      "type": "individual"
+      "type": "individual",
+      "order": 19,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i20",
       "categoryId": "c04",
       "name": "Mappilappattu",
       "malayalamName": "മാപ്പിളപ്പാട്ട്",
-      "type": "individual"
+      "type": "individual",
+      "order": 20,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i21",
       "categoryId": "c04",
       "name": "Speech",
       "malayalamName": "പ്രസംഗം",
-      "type": "individual"
+      "type": "individual",
+      "order": 21,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i22",
       "categoryId": "c04",
       "name": "Debate",
       "malayalamName": "ഡിബേറ്റ്",
-      "type": "individual"
+      "type": "individual",
+      "order": 22,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i23",
       "categoryId": "c04",
       "name": "Drama",
       "malayalamName": "നാടകം",
-      "type": "group"
+      "type": "group",
+      "order": 23,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i24",
       "categoryId": "c04",
       "name": "Group Song",
       "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
-      "type": "group"
+      "type": "group",
+      "order": 24,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i25",
       "categoryId": "c05",
       "name": "Quran Recitation",
       "malayalamName": "ഖുർആൻ പാരായണം",
-      "type": "individual"
+      "type": "individual",
+      "order": 25,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i26",
       "categoryId": "c05",
       "name": "Mappilappattu",
       "malayalamName": "മാപ്പിളപ്പാട്ട്",
-      "type": "individual"
+      "type": "individual",
+      "order": 26,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i27",
       "categoryId": "c05",
       "name": "Speech",
       "malayalamName": "പ്രസംഗം",
-      "type": "individual"
+      "type": "individual",
+      "order": 27,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i28",
       "categoryId": "c05",
       "name": "Drama",
       "malayalamName": "നാടകം",
-      "type": "group"
+      "type": "group",
+      "order": 28,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i29",
       "categoryId": "c05",
       "name": "Group Song",
       "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
-      "type": "group"
+      "type": "group",
+      "order": 29,
+      "status": "Pending",
+      "gradeEligible": true
     },
     {
       "id": "i30",
       "categoryId": "c05",
       "name": "Debate",
       "malayalamName": "ഡിബേറ്റ്",
-      "type": "individual"
+      "type": "individual",
+      "order": 30,
+      "status": "Pending",
+      "gradeEligible": true
     }
   ],
-  "results": [],
-  "news": [
+  "results": [
     {
-      "id": "n01",
-      "title": "Lunch Break Announcement",
-      "titleMl": "ഉച്ചഭക്ഷണ ഇടവേള അറിയിപ്പ്",
-      "content": "Lunch break from 1:00 PM to 2:00 PM. All competitions will resume at 2:00 PM sharp.",
-      "contentMl": "ഉച്ചഭക്ഷണ ഇടവേള ഉച്ചയ്ക്ക് 1:00 മണി മുതൽ 2:00 മണി വരെ. എല്ലാ മത്സരങ്ങളും 2:00 മണിക്ക് പുനരാരംഭിക്കും. ജുമുഅ നമസ്കാരം 1:15 ന്.",
-      "isFlash": true,
-      "isPinned": true,
-      "category": "announcement",
-      "createdAt": "2026-11-22T07:30:00Z"
+      "id": "r1795370106327",
+      "itemId": "i01",
+      "zoneId": "z01",
+      "position": 1
     },
+    {
+      "id": "r1795370119535",
+      "itemId": "i01",
+      "zoneId": "z02",
+      "position": 2
+    },
+    {
+      "id": "r1795370135542",
+      "itemId": "i01",
+      "zoneId": "z03",
+      "position": 3
+    }
+  ],
+  "news": [
     {
       "id": "n02",
       "title": "Stage Change for Mappilappattu",
@@ -381,17 +508,6 @@
       "isPinned": false,
       "category": "info",
       "createdAt": "2026-11-21T18:00:00Z"
-    },
-    {
-      "id": "n04",
-      "title": "Welcome to Sargamela 2026-27",
-      "titleMl": "സർഗ്ഗമേള 2026-27-ലേക്ക് സ്വാഗതം",
-      "content": "MSM Kozhikode South warmly welcomes all participants, teachers, and supporters to Sargamela 2026-27. May this event be a celebration of talent and learning.",
-      "contentMl": "MSM കോഴിക്കോട് സൗത്ത് എല്ലാ പ്രതിഭാഗികളെയും അധ്യാപകരെയും പിന്തുണക്കുന്നവരെയും സർഗ്ഗമേള 2026-27-ലേക്ക് ഊഷ്മളമായി സ്വാഗതം ചെയ്യുന്നു.",
-      "isFlash": false,
-      "isPinned": false,
-      "category": "general",
-      "createdAt": "2026-11-20T10:00:00Z"
     }
   ],
   "latestUpdates": [
@@ -410,5 +526,42 @@
       "text": "Result declaration for Kids category at 4:00 PM on Stage 1.",
       "textMl": "● കുട്ടികൾ വിഭാഗം ഫലം പ്രഖ്യാപനം ഉച്ചയ്ക്ക് 4:00 ന് സ്റ്റേജ് 1-ൽ."
     }
-  ]
+  ],
+  "scoringConfig": {
+    "positions": [
+      {
+        "position": 1,
+        "label": "1st Place",
+        "groupPoints": 10,
+        "individualPoints": 5
+      },
+      {
+        "position": 2,
+        "label": "2nd Place",
+        "groupPoints": 8,
+        "individualPoints": 3
+      },
+      {
+        "position": 3,
+        "label": "3rd Place",
+        "groupPoints": 6,
+        "individualPoints": 1
+      }
+    ],
+    "grades": [
+      {
+        "grade": "A",
+        "color": "#16a34a",
+        "groupPoints": 2,
+        "individualPoints": 1
+      },
+      {
+        "grade": "B",
+        "color": "#2563eb",
+        "groupPoints": 1,
+        "individualPoints": 1
+      }
+    ]
+  },
+  "auditLogs": []
 }

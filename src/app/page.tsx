@@ -239,7 +239,7 @@ export default function HomePage() {
                         entry.rank === 1 ? 'text-maroon' : 'text-gray-800'
                       }`}
                     >
-                      {entry.zone.displayName}
+                      {entry.zone.displayName || entry.zone.name}
                     </div>
                     <div
                       className={`text-xs ${entry.rank === 1 ? 'text-maroon/70' : 'text-gray-400'}`}

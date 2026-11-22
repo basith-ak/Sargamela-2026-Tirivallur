@@ -1,25 +1,37 @@
 import { NextResponse } from 'next/server';
 import { readDB, computeLeaderboard } from '@/lib/data';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function GET() {
   try {
     const db = readDB();
-    const leaderboard = computeLeaderboard(db);
+    const activeZones = db.zones.filter((z) => z.active !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const sortedCategories = [...db.categories].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const leaderboard = computeLeaderboard(db, false);
     const top3 = leaderboard.slice(0, 3);
-    const flashNews = db.news.find(n => n.isFlash && n.isPinned) ?? null;
+    const flashNews = db.news.find((n) => n.isFlash && n.isPinned) ?? db.news.find((n) => n.isFlash) ?? null;
+
+    const dynamicEventInfo = {
+      ...db.eventInfo,
+      totalZones: activeZones.length,
+      totalCategories: sortedCategories.length,
+    };
 
     return NextResponse.json({
-      eventInfo: db.eventInfo,
-      zones: db.zones,
-      categories: db.categories,
+      eventInfo: dynamicEventInfo,
+      zones: activeZones,
+      categories: sortedCategories,
+      scoringConfig: db.scoringConfig,
       leaderboard,
       top3,
       flashNews,
       latestUpdates: db.latestUpdates,
-      db,
+      db, // Full DB object for admin module
     });
   } catch (error) {
+    console.error('API /api/data error:', error);
     return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
   }
 }
-

@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { readDB, computeLeaderboard } from '@/lib/data';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function GET() {
   try {
     const db = readDB();
-    const leaderboard = computeLeaderboard(db);
+    const leaderboard = computeLeaderboard(db, false);
     return NextResponse.json(leaderboard);
   } catch (error) {
+    console.error('API /api/leaderboard error:', error);
     return NextResponse.json({ error: 'Failed to compute leaderboard' }, { status: 500 });
   }
 }
-

@@ -3,29 +3,60 @@ export interface Zone {
   name: string;
   displayName: string;
   malayalamName?: string;
+  order: number;
+  active: boolean;
+  color?: string;
+  logo?: string;
 }
 
 export interface Category {
   id: string;
   name: string;
-  malayalamName: string;
-  ageGroup: string;
+  malayalamName?: string;
+  ageGroup?: string;
+  order: number;
   showTotal: boolean;
+  description?: string;
 }
 
 export interface Item {
   id: string;
   categoryId: string;
   name: string;
-  malayalamName: string;
+  malayalamName?: string;
   type: 'individual' | 'group';
+  stage?: string;
+  scheduledAt?: string;
+  order: number;
+  status: 'Pending' | 'Ongoing' | 'Completed';
+  gradeEligible: boolean;
 }
 
 export interface Result {
   id: string;
   itemId: string;
   zoneId: string;
-  position: 1 | 2 | 3;
+  position?: number | null; // 1, 2, 3, etc. or null
+  grade?: string | null;    // "A", "B", etc. or null
+}
+
+export interface ScoringPosition {
+  position: number;
+  label: string;
+  groupPoints: number;
+  individualPoints: number;
+}
+
+export interface ScoringGrade {
+  grade: string;
+  color: string;
+  groupPoints: number;
+  individualPoints: number;
+}
+
+export interface ScoringConfig {
+  positions: ScoringPosition[];
+  grades: ScoringGrade[];
 }
 
 export interface News {
@@ -46,9 +77,12 @@ export interface LatestUpdate {
   textMl: string;
 }
 
-export interface PointSystem {
-  individual: { first: number; second: number; third: number };
-  group: { first: number; second: number; third: number };
+export interface AuditLog {
+  id: string;
+  action: string;
+  details: string;
+  timestamp: string;
+  user?: string;
 }
 
 export interface EventInfo {
@@ -67,19 +101,21 @@ export interface EventInfo {
 
 export interface DB {
   eventInfo: EventInfo;
-  pointSystem: PointSystem;
+  scoringConfig: ScoringConfig;
   zones: Zone[];
   categories: Category[];
   items: Item[];
   results: Result[];
   news: News[];
   latestUpdates: LatestUpdate[];
+  auditLogs?: AuditLog[];
 }
 
 export interface PositionCounts {
   first: number;
   second: number;
   third: number;
+  [key: string]: number;
 }
 
 export interface ZoneLeaderboardEntry {
@@ -93,7 +129,8 @@ export interface ZoneLeaderboardEntry {
 
 export interface CategoryMatrixCell {
   points: number | null;
-  position: 1 | 2 | 3 | null;
+  position: number | null;
+  grade?: string | null;
 }
 
 export interface CategoryMatrixRow {
@@ -107,4 +144,3 @@ export interface CategoryMatrix {
   items: Item[];
   rows: CategoryMatrixRow[];
 }
-

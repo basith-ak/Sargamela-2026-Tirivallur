@@ -5,13 +5,16 @@ import Header from '@/components/Header';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import ScoringSystemPanel from '@/components/ScoringSystemPanel';
 import {
   Trophy, ChevronDown, ChevronUp, Info,
 } from 'lucide-react';
-import { ZoneLeaderboardEntry } from '@/types';
+import { ZoneLeaderboardEntry, ScoringConfig } from '@/types';
+import { DEFAULT_SCORING_CONFIG } from '@/lib/constants';
 
 export default function ScoresPage() {
   const [leaderboard, setLeaderboard] = useState<ZoneLeaderboardEntry[]>([]);
+  const [scoringConfig, setScoringConfig] = useState<ScoringConfig>(DEFAULT_SCORING_CONFIG);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<string>('Upcoming');
   const [accordionOpen, setAccordionOpen] = useState(false);
@@ -19,13 +22,12 @@ export default function ScoresPage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const [lbRes, dataRes] = await Promise.all([
-        fetch('/api/leaderboard'),
-        fetch('/api/data'),
-      ]);
-      const lb = await lbRes.json();
-      const data = await dataRes.json();
-      setLeaderboard(lb);
+      const res = await fetch('/api/data');
+      const data = await res.json();
+      setLeaderboard(data.leaderboard || []);
+      if (data.scoringConfig) {
+        setScoringConfig(data.scoringConfig);
+      }
       setStatus(data.eventInfo?.status ?? 'Upcoming');
     } catch (e) {
       console.error(e);
@@ -96,7 +98,7 @@ export default function ScoresPage() {
         </div>
 
         {/* Scoring System Accordion */}
-        <div className="mb-5 rounded-xl overflow-hidden border border-blue-100">
+        <div className="mb-5 rounded-xl overflow-hidden border border-blue-100 shadow-xs">
           <button
             onClick={() => setAccordionOpen(!accordionOpen)}
             className="w-full flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 transition-colors text-left"
@@ -113,35 +115,8 @@ export default function ScoresPage() {
           </button>
 
           {accordionOpen && (
-            <div className="bg-white p-4 border-t border-blue-100">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <h3 className="font-oswald font-semibold text-gray-700 mb-2 text-sm uppercase tracking-wide">
-                    Individual
-                  </h3>
-                  <div className="space-y-1">
-                    {[['🥇 1st Place', '5 pts'], ['🥈 2nd Place', '3 pts'], ['🥉 3rd Place', '1 pt']].map(([pos, pts]) => (
-                      <div key={pos} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{pos}</span>
-                        <span className="font-mono-num font-bold text-crimson">{pts}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-oswald font-semibold text-gray-700 mb-2 text-sm uppercase tracking-wide">
-                    Group
-                  </h3>
-                  <div className="space-y-1">
-                    {[['🥇 1st Place', '10 pts'], ['🥈 2nd Place', '6 pts'], ['🥉 3rd Place', '3 pts']].map(([pos, pts]) => (
-                      <div key={pos} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{pos}</span>
-                        <span className="font-mono-num font-bold text-crimson">{pts}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div className="bg-white p-4 sm:p-5 border-t border-blue-100">
+              <ScoringSystemPanel config={scoringConfig} />
             </div>
           )}
         </div>
@@ -163,7 +138,7 @@ export default function ScoresPage() {
               return (
                 <div
                   key={entry.zone.id}
-                  className={`rounded-xl overflow-hidden card-shadow ${!isTop3 ? 'bg-white border border-gray-100' : ''}`}
+                  className={`rounded-xl overflow-hidden card-shadow transition-all ${!isTop3 ? 'bg-white border border-gray-100' : ''}`}
                   style={isTop3 ? getRankStyle(rank) : {}}
                 >
                   {/* Card header */}
@@ -183,8 +158,15 @@ export default function ScoresPage() {
                         <div className={`font-oswald font-bold text-lg capitalize leading-tight ${
                           isTop3 ? getRankTextColor(rank) : 'text-gray-800'
                         }`}>
-                          {entry.zone.displayName}
+                          {entry.zone.displayName || entry.zone.name}
                         </div>
+
+                        {/* Malayalam name if present */}
+                        {entry.zone.malayalamName && (
+                          <div className={`text-xs ${isTop3 ? (rank === 2 ? 'text-maroon/70' : 'text-white/70') : 'text-gray-400'}`} style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>
+                            {entry.zone.malayalamName}
+                          </div>
+                        )}
 
                         {/* Tags for top zones */}
                         {rank === 1 && (
@@ -290,4 +272,3 @@ export default function ScoresPage() {
     </div>
   );
 }
-

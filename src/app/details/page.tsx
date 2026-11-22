@@ -8,28 +8,25 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import { CategoryMatrix, Category } from '@/types';
 
-const CATEGORY_IDS = [
-  { id: 'c01', name: 'Kids' },
-  { id: 'c02', name: 'Children' },
-  { id: 'c03', name: 'Juniors' },
-  { id: 'c04', name: 'Seniors' },
-  { id: 'c05', name: 'General' },
-];
-
 export default function DetailsPage() {
-  const [selectedCat, setSelectedCat] = useState('c01');
+  const [selectedCat, setSelectedCat] = useState<string>('');
   const [matrix, setMatrix] = useState<CategoryMatrix | null>(null);
   const [loading, setLoading] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
 
-  const fetchMatrix = useCallback(async (catId: string) => {
+  const fetchMatrix = useCallback(async (catId?: string) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/details?category=${catId}`);
+      const url = catId ? `/api/details?category=${catId}` : '/api/details';
+      const res = await fetch(url);
       const data = await res.json();
       setMatrix(data.matrix);
-      setCategories(data.categories ?? []);
+      const fetchedCats = data.categories || [];
+      setCategories(fetchedCats);
+      if (!catId && fetchedCats.length > 0) {
+        setSelectedCat(fetchedCats[0].id);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -37,15 +34,25 @@ export default function DetailsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchMatrix(selectedCat); }, [fetchMatrix, selectedCat]);
+  useEffect(() => {
+    fetchMatrix();
+  }, [fetchMatrix]);
 
-  const selectedCategory = categories.find(c => c.id === selectedCat) ?? CATEGORY_IDS.find(c => c.id === selectedCat);
+  const onSelectCategory = (catId: string) => {
+    setSelectedCat(catId);
+    setDropdownOpen(false);
+    fetchMatrix(catId);
+  };
+
+  const currentCategory = categories.find((c) => c.id === selectedCat) || matrix?.category || categories[0];
 
   // Find max points per column for highlighting
   const columnMaxes: (number | null)[] = [];
-  if (matrix) {
+  if (matrix && matrix.items) {
     matrix.items.forEach((_, colIdx) => {
-      const vals = matrix.rows.map(r => r.cells[colIdx]?.points).filter(v => v !== null && v !== undefined) as number[];
+      const vals = matrix.rows
+        .map((r) => r.cells[colIdx]?.points)
+        .filter((v): v is number => v !== null && v !== undefined && v > 0);
       columnMaxes.push(vals.length > 0 ? Math.max(...vals) : null);
     });
   }
@@ -68,8 +75,8 @@ export default function DetailsPage() {
               onClick={() => setDropdownOpen(!dropdownOpen)}
               className="flex items-center gap-2 font-oswald font-black text-2xl sm:text-3xl text-crimson hover:text-crimson-dark transition-colors"
             >
-              {(selectedCategory as any)?.name ?? 'Select'}
-              <ChevronDown size={22} className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+              <span>{currentCategory?.name ?? 'Select Category'}</span>
+              <ChevronDown size={22} className={`transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Gold underline */}
@@ -77,18 +84,23 @@ export default function DetailsPage() {
 
             {/* Dropdown */}
             {dropdownOpen && (
-              <div className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-20 min-w-[180px]">
-                {CATEGORY_IDS.map((cat) => (
+              <div className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-30 min-w-[200px]">
+                {categories.map((cat) => (
                   <button
                     key={cat.id}
-                    onClick={() => { setSelectedCat(cat.id); setDropdownOpen(false); }}
-                    className={`w-full text-left px-5 py-3 font-oswald font-semibold tracking-wide transition-colors ${
-                      selectedCat === cat.id
+                    onClick={() => onSelectCategory(cat.id)}
+                    className={`w-full text-left px-5 py-3 font-oswald font-semibold tracking-wide transition-colors flex items-center justify-between ${
+                      (selectedCat || currentCategory?.id) === cat.id
                         ? 'bg-crimson text-white'
                         : 'text-gray-700 hover:bg-gray-50'
                     }`}
                   >
-                    {cat.name}
+                    <span>{cat.name}</span>
+                    {cat.malayalamName && (
+                      <span className={`text-xs ${(selectedCat || currentCategory?.id) === cat.id ? 'text-white/80' : 'text-gray-400'}`}>
+                        {cat.malayalamName}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -101,9 +113,9 @@ export default function DetailsPage() {
           <div className="flex items-center justify-center py-20">
             <LoadingSpinner size={48} />
           </div>
-        ) : !matrix ? (
+        ) : !matrix || matrix.items.length === 0 ? (
           <div className="bg-white rounded-xl p-10 text-center card-shadow">
-            <p className="text-gray-400 font-oswald text-lg">No data available</p>
+            <p className="text-gray-400 font-oswald text-lg">No competition items in this category yet</p>
           </div>
         ) : (
           <div className="bg-white rounded-xl card-shadow overflow-hidden">
@@ -113,8 +125,8 @@ export default function DetailsPage() {
                   <tr>
                     {/* Zone column header */}
                     <th
-                      className="sticky-col bg-maroon text-white px-4 py-3 text-left font-oswald font-bold text-xs tracking-widest uppercase whitespace-nowrap"
-                      style={{ minWidth: '100px' }}
+                      className="sticky-col bg-maroon text-white px-4 py-3 text-left font-oswald font-bold text-xs tracking-widest uppercase whitespace-nowrap shadow-sm"
+                      style={{ minWidth: '120px' }}
                     >
                       <span style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>മണ്ഡലം</span>
                     </th>
@@ -124,19 +136,20 @@ export default function DetailsPage() {
                       <th
                         key={item.id}
                         className="bg-maroon text-white px-2 py-3"
-                        style={{ minWidth: '44px', height: '130px', verticalAlign: 'bottom' }}
+                        style={{ minWidth: '46px', height: '140px', verticalAlign: 'bottom' }}
+                        title={`${item.name} (${item.type})`}
                       >
-                        <div className="vertical-text px-1">
-                          {item.malayalamName}
+                        <div className="vertical-text px-1 flex flex-col items-center">
+                          <span>{item.malayalamName || item.name}</span>
                         </div>
                       </th>
                     ))}
 
-                    {/* Total column for Kids/Children */}
+                    {/* Total column if showTotal is true */}
                     {matrix.category.showTotal && (
                       <th
                         className="px-3 py-3 text-white font-oswald font-bold text-xs tracking-widest uppercase"
-                        style={{ background: '#C93044', minWidth: '64px' }}
+                        style={{ background: '#C93044', minWidth: '70px' }}
                       >
                         Total
                       </th>
@@ -155,33 +168,45 @@ export default function DetailsPage() {
                           rowIdx % 2 === 0 ? 'bg-white' : 'bg-gray-50'
                         }`}
                       >
-                        <div>{row.zone.displayName}</div>
-                        <div className="text-xs text-gray-400" style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>
-                          {row.zone.malayalamName}
-                        </div>
+                        <div>{row.zone.displayName || row.zone.name}</div>
+                        {row.zone.malayalamName && (
+                          <div className="text-xs text-gray-400" style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>
+                            {row.zone.malayalamName}
+                          </div>
+                        )}
                       </td>
 
                       {/* Result cells */}
                       {row.cells.map((cell, colIdx) => {
-                        const isTopScore = cell.points !== null && cell.points > 0 && cell.points === columnMaxes[colIdx];
+                        const isTopScore =
+                          cell.points !== null &&
+                          cell.points > 0 &&
+                          columnMaxes[colIdx] !== null &&
+                          cell.points === columnMaxes[colIdx];
+
                         return (
                           <td
                             key={colIdx}
-                            className={`text-center px-2 py-3 ${
-                              isTopScore
-                                ? 'bg-green-500 text-white font-bold'
-                                : 'text-gray-700'
+                            className={`text-center px-2 py-3 transition-colors ${
+                              isTopScore ? 'bg-green-600 text-white font-bold' : 'text-gray-700'
                             }`}
                           >
                             {cell.points !== null ? (
-                              <span className={`font-mono-num font-semibold text-sm ${isTopScore ? 'text-white' : 'text-crimson'}`}>
-                                {cell.points}
-                                {cell.position && (
-                                  <sup className={`text-[9px] ml-0.5 ${isTopScore ? 'text-white/80' : 'text-gray-400'}`}>
-                                    {cell.position === 1 ? 'st' : cell.position === 2 ? 'nd' : 'rd'}
-                                  </sup>
+                              <div className="flex flex-col items-center justify-center">
+                                <span className={`font-mono-num font-semibold text-sm ${isTopScore ? 'text-white' : 'text-crimson'}`}>
+                                  {cell.points}
+                                  {cell.position && (
+                                    <sup className={`text-[9px] ml-0.5 ${isTopScore ? 'text-white/90' : 'text-gray-400'}`}>
+                                      {cell.position === 1 ? 'st' : cell.position === 2 ? 'nd' : cell.position === 3 ? 'rd' : `${cell.position}th`}
+                                    </sup>
+                                  )}
+                                </span>
+                                {cell.grade && (
+                                  <span className={`text-[10px] font-bold px-1 rounded ${isTopScore ? 'bg-white/20 text-white' : 'text-blue-600'}`}>
+                                    {cell.grade}
+                                  </span>
                                 )}
-                              </span>
+                              </div>
                             ) : (
                               <span className="text-gray-300 font-mono-num">–</span>
                             )}
@@ -191,7 +216,7 @@ export default function DetailsPage() {
 
                       {/* Total column */}
                       {matrix.category.showTotal && (
-                        <td className="text-center px-3 py-3 bg-red-50">
+                        <td className="text-center px-3 py-3 bg-red-50/70 border-l border-red-100">
                           <span className="font-mono-num font-black text-crimson text-base">
                             {row.total}
                           </span>
@@ -199,14 +224,21 @@ export default function DetailsPage() {
                       )}
                     </tr>
                   ))}
+                  {matrix.rows.length === 0 && (
+                    <tr>
+                      <td colSpan={matrix.items.length + (matrix.category.showTotal ? 2 : 1)} className="p-8 text-center text-gray-400">
+                        No active zones found
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
 
             {/* Legend */}
-            <div className="px-4 py-3 border-t border-gray-100 bg-gray-50 flex items-center gap-4 text-xs text-gray-500">
+            <div className="px-4 py-3 border-t border-gray-100 bg-gray-50 flex flex-wrap items-center gap-4 text-xs text-gray-500">
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 bg-green-500 rounded" />
+                <div className="w-3 h-3 bg-green-600 rounded" />
                 <span>Top score in column</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -214,9 +246,14 @@ export default function DetailsPage() {
                 <span>Points earned</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-gray-300">–</span>
-                <span>No result</span>
+                <span className="text-gray-300 font-mono-num font-bold">–</span>
+                <span>No points</span>
               </div>
+              {matrix.category.showTotal && (
+                <div className="flex items-center gap-1.5 ml-auto text-crimson font-medium">
+                  <span>Sorted by Total Points (descending)</span>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -226,4 +263,3 @@ export default function DetailsPage() {
     </div>
   );
 }
-

@@ -1,12 +1,6 @@
 {
-  "/page": "app/page.js",
-  "/scores/page": "app/scores/page.js",
-  "/details/page": "app/details/page.js",
-  "/admin/page": "app/admin/page.js",
-  "/api/admin/auth/route": "app/api/admin/auth/route.js",
-  "/admin/dashboard/page": "app/admin/dashboard/page.js",
-  "/api/data/route": "app/api/data/route.js",
   "/api/admin/results/route": "app/api/admin/results/route.js",
-  "/api/leaderboard/route": "app/api/leaderboard/route.js",
-  "/api/details/route": "app/api/details/route.js"
+  "/news/page": "app/news/page.js",
+  "/admin/dashboard/page": "app/admin/dashboard/page.js",
+  "/api/data/route": "app/api/data/route.js"
 }

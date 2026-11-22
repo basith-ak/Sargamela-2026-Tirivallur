@@ -148,7 +148,7 @@ export default function DisplayPage() {
                   {/* Zone name + bar */}
                   <div className="flex-1 px-4 py-3">
                     <div className="text-white font-black text-xl uppercase tracking-wide">
-                      {entry.zone.displayName}
+                      {entry.zone.displayName || entry.zone.name}
                     </div>
                     <div className="mt-2 bg-black/30 rounded-full h-2 overflow-hidden">
                       <div
@@ -227,7 +227,7 @@ export default function DisplayPage() {
                       {entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : '🥉'}
                     </span>
                     <span className="text-white font-bold flex-1 uppercase text-sm">
-                      {entry.zone.displayName}
+                      {entry.zone.displayName || entry.zone.name}
                     </span>
                     <span className="font-mono-num font-black text-gold text-lg">
                       {entry.totalPoints}
