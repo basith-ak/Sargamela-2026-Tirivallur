@@ -13,158 +13,341 @@
     "bannerImage": null
   },
   "pointSystem": {
-    "individual": { "first": 5, "second": 3, "third": 1 },
-    "group": { "first": 10, "second": 6, "third": 3 }
+    "individual": {
+      "first": 5,
+      "second": 3,
+      "third": 1
+    },
+    "group": {
+      "first": 10,
+      "second": 6,
+      "third": 3
+    }
   },
   "zones": [
-    { "id": "z01", "name": "athanikkal", "displayName": "Athanikkal", "malayalamName": "അത്തോളി" },
-    { "id": "z02", "name": "kadalundi", "displayName": "Kadalundi", "malayalamName": "കടലുണ്ടി" },
-    { "id": "z03", "name": "anangadi", "displayName": "Anangadi", "malayalamName": "ആനങ്ങാടി" },
-    { "id": "z04", "name": "beypore", "displayName": "Beypore", "malayalamName": "ബേപ്പൂർ" },
-    { "id": "z05", "name": "chaliyam", "displayName": "Chaliyam", "malayalamName": "ചാലിയം" },
-    { "id": "z06", "name": "kunnathpadi", "displayName": "Kunnathpadi", "malayalamName": "കുന്നത്തുപ്പടി" },
-    { "id": "z07", "name": "feroke", "displayName": "Feroke", "malayalamName": "ഫറോക്ക്" },
-    { "id": "z08", "name": "kallayi", "displayName": "Kallayi", "malayalamName": "കല്ലായി" },
-    { "id": "z09", "name": "mankavu", "displayName": "Mankavu", "malayalamName": "മൺകാവ്" },
-    { "id": "z10", "name": "chunkam", "displayName": "Chunkam", "malayalamName": "ചുങ്കം" },
-    { "id": "z11", "name": "thiruthiyad", "displayName": "Thiruthiyad", "malayalamName": "തിരുത്തിയാട്" },
-    { "id": "z12", "name": "valiyangadi", "displayName": "Valiyangadi", "malayalamName": "വലിയങ്ങാടി" }
+    {
+      "id": "z01",
+      "name": "athanikkal",
+      "displayName": "Athanikkal",
+      "malayalamName": "അത്തോളി"
+    },
+    {
+      "id": "z02",
+      "name": "kadalundi",
+      "displayName": "Kadalundi",
+      "malayalamName": "കടലുണ്ടി"
+    },
+    {
+      "id": "z03",
+      "name": "anangadi",
+      "displayName": "Anangadi",
+      "malayalamName": "ആനങ്ങാടി"
+    },
+    {
+      "id": "z04",
+      "name": "beypore",
+      "displayName": "Beypore",
+      "malayalamName": "ബേപ്പൂർ"
+    },
+    {
+      "id": "z05",
+      "name": "chaliyam",
+      "displayName": "Chaliyam",
+      "malayalamName": "ചാലിയം"
+    },
+    {
+      "id": "z06",
+      "name": "kunnathpadi",
+      "displayName": "Kunnathpadi",
+      "malayalamName": "കുന്നത്തുപ്പടി"
+    },
+    {
+      "id": "z07",
+      "name": "feroke",
+      "displayName": "Feroke",
+      "malayalamName": "ഫറോക്ക്"
+    },
+    {
+      "id": "z08",
+      "name": "kallayi",
+      "displayName": "Kallayi",
+      "malayalamName": "കല്ലായി"
+    },
+    {
+      "id": "z09",
+      "name": "mankavu",
+      "displayName": "Mankavu",
+      "malayalamName": "മൺകാവ്"
+    },
+    {
+      "id": "z10",
+      "name": "chunkam",
+      "displayName": "Chunkam",
+      "malayalamName": "ചുങ്കം"
+    },
+    {
+      "id": "z11",
+      "name": "thiruthiyad",
+      "displayName": "Thiruthiyad",
+      "malayalamName": "തിരുത്തിയാട്"
+    },
+    {
+      "id": "z12",
+      "name": "valiyangadi",
+      "displayName": "Valiyangadi",
+      "malayalamName": "വലിയങ്ങാടി"
+    }
   ],
   "categories": [
-    { "id": "c01", "name": "Kids", "malayalamName": "കുട്ടികൾ", "ageGroup": "5-8 years", "showTotal": true },
-    { "id": "c02", "name": "Children", "malayalamName": "ബാലർ", "ageGroup": "9-11 years", "showTotal": true },
-    { "id": "c03", "name": "Juniors", "malayalamName": "ജൂനിയർ", "ageGroup": "12-14 years", "showTotal": false },
-    { "id": "c04", "name": "Seniors", "malayalamName": "സീനിയർ", "ageGroup": "15-18 years", "showTotal": false },
-    { "id": "c05", "name": "General", "malayalamName": "ജനറൽ", "ageGroup": "All ages", "showTotal": false }
+    {
+      "id": "c01",
+      "name": "Kids",
+      "malayalamName": "കുട്ടികൾ",
+      "ageGroup": "5-8 years",
+      "showTotal": true
+    },
+    {
+      "id": "c02",
+      "name": "Children",
+      "malayalamName": "ബാലർ",
+      "ageGroup": "9-11 years",
+      "showTotal": true
+    },
+    {
+      "id": "c03",
+      "name": "Juniors",
+      "malayalamName": "ജൂനിയർ",
+      "ageGroup": "12-14 years",
+      "showTotal": false
+    },
+    {
+      "id": "c04",
+      "name": "Seniors",
+      "malayalamName": "സീനിയർ",
+      "ageGroup": "15-18 years",
+      "showTotal": false
+    },
+    {
+      "id": "c05",
+      "name": "General",
+      "malayalamName": "ജനറൽ",
+      "ageGroup": "All ages",
+      "showTotal": false
+    }
   ],
   "items": [
-    { "id": "i01", "categoryId": "c01", "name": "Quran Recitation", "malayalamName": "ഖുർആൻ പാരായണം", "type": "individual" },
-    { "id": "i02", "categoryId": "c01", "name": "Arabic Calligraphy", "malayalamName": "അറബി കാലിഗ്രഫി", "type": "individual" },
-    { "id": "i03", "categoryId": "c01", "name": "Drawing", "malayalamName": "ചിത്രരചന", "type": "individual" },
-    { "id": "i04", "categoryId": "c01", "name": "Group Song", "malayalamName": "ഗ്രൂപ്പ് ഗാനം", "type": "group" },
-    { "id": "i05", "categoryId": "c01", "name": "Speech", "malayalamName": "പ്രസംഗം", "type": "individual" },
-    { "id": "i06", "categoryId": "c01", "name": "Quiz", "malayalamName": "ക്വിസ്", "type": "group" },
-
-    { "id": "i07", "categoryId": "c02", "name": "Quran Recitation", "malayalamName": "ഖുർആൻ പാരായണം", "type": "individual" },
-    { "id": "i08", "categoryId": "c02", "name": "Mappilappattu", "malayalamName": "മാപ്പിളപ്പാട്ട്", "type": "individual" },
-    { "id": "i09", "categoryId": "c02", "name": "Essay Writing", "malayalamName": "ഉപന്യാസ രചന", "type": "individual" },
-    { "id": "i10", "categoryId": "c02", "name": "Group Dance", "malayalamName": "ഗ്രൂപ്പ് നൃത്തം", "type": "group" },
-    { "id": "i11", "categoryId": "c02", "name": "Drawing", "malayalamName": "ചിത്രരചന", "type": "individual" },
-    { "id": "i12", "categoryId": "c02", "name": "Quiz", "malayalamName": "ക്വിസ്", "type": "group" },
-
-    { "id": "i13", "categoryId": "c03", "name": "Quran Recitation", "malayalamName": "ഖുർആൻ പാരായണം", "type": "individual" },
-    { "id": "i14", "categoryId": "c03", "name": "Mappilappattu", "malayalamName": "മാപ്പിളപ്പാട്ട്", "type": "individual" },
-    { "id": "i15", "categoryId": "c03", "name": "Speech", "malayalamName": "പ്രസംഗം", "type": "individual" },
-    { "id": "i16", "categoryId": "c03", "name": "Skit", "malayalamName": "സ്കിറ്റ്", "type": "group" },
-    { "id": "i17", "categoryId": "c03", "name": "Mono Act", "malayalamName": "മോണോ ആക്ട്", "type": "individual" },
-    { "id": "i18", "categoryId": "c03", "name": "Group Song", "malayalamName": "ഗ്രൂപ്പ് ഗാനം", "type": "group" },
-
-    { "id": "i19", "categoryId": "c04", "name": "Quran Recitation", "malayalamName": "ഖുർആൻ പാരായണം", "type": "individual" },
-    { "id": "i20", "categoryId": "c04", "name": "Mappilappattu", "malayalamName": "മാപ്പിളപ്പാട്ട്", "type": "individual" },
-    { "id": "i21", "categoryId": "c04", "name": "Speech", "malayalamName": "പ്രസംഗം", "type": "individual" },
-    { "id": "i22", "categoryId": "c04", "name": "Debate", "malayalamName": "ഡിബേറ്റ്", "type": "individual" },
-    { "id": "i23", "categoryId": "c04", "name": "Drama", "malayalamName": "നാടകം", "type": "group" },
-    { "id": "i24", "categoryId": "c04", "name": "Group Song", "malayalamName": "ഗ്രൂപ്പ് ഗാനം", "type": "group" },
-
-    { "id": "i25", "categoryId": "c05", "name": "Quran Recitation", "malayalamName": "ഖുർആൻ പാരായണം", "type": "individual" },
-    { "id": "i26", "categoryId": "c05", "name": "Mappilappattu", "malayalamName": "മാപ്പിളപ്പാട്ട്", "type": "individual" },
-    { "id": "i27", "categoryId": "c05", "name": "Speech", "malayalamName": "പ്രസംഗം", "type": "individual" },
-    { "id": "i28", "categoryId": "c05", "name": "Drama", "malayalamName": "നാടകം", "type": "group" },
-    { "id": "i29", "categoryId": "c05", "name": "Group Song", "malayalamName": "ഗ്രൂപ്പ് ഗാനം", "type": "group" },
-    { "id": "i30", "categoryId": "c05", "name": "Debate", "malayalamName": "ഡിബേറ്റ്", "type": "individual" }
+    {
+      "id": "i01",
+      "categoryId": "c01",
+      "name": "Quran Recitation",
+      "malayalamName": "ഖുർആൻ പാരായണം",
+      "type": "individual"
+    },
+    {
+      "id": "i02",
+      "categoryId": "c01",
+      "name": "Arabic Calligraphy",
+      "malayalamName": "അറബി കാലിഗ്രഫി",
+      "type": "individual"
+    },
+    {
+      "id": "i03",
+      "categoryId": "c01",
+      "name": "Drawing",
+      "malayalamName": "ചിത്രരചന",
+      "type": "individual"
+    },
+    {
+      "id": "i04",
+      "categoryId": "c01",
+      "name": "Group Song",
+      "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
+      "type": "group"
+    },
+    {
+      "id": "i05",
+      "categoryId": "c01",
+      "name": "Speech",
+      "malayalamName": "പ്രസംഗം",
+      "type": "individual"
+    },
+    {
+      "id": "i06",
+      "categoryId": "c01",
+      "name": "Quiz",
+      "malayalamName": "ക്വിസ്",
+      "type": "group"
+    },
+    {
+      "id": "i07",
+      "categoryId": "c02",
+      "name": "Quran Recitation",
+      "malayalamName": "ഖുർആൻ പാരായണം",
+      "type": "individual"
+    },
+    {
+      "id": "i08",
+      "categoryId": "c02",
+      "name": "Mappilappattu",
+      "malayalamName": "മാപ്പിളപ്പാട്ട്",
+      "type": "individual"
+    },
+    {
+      "id": "i09",
+      "categoryId": "c02",
+      "name": "Essay Writing",
+      "malayalamName": "ഉപന്യാസ രചന",
+      "type": "individual"
+    },
+    {
+      "id": "i10",
+      "categoryId": "c02",
+      "name": "Group Dance",
+      "malayalamName": "ഗ്രൂപ്പ് നൃത്തം",
+      "type": "group"
+    },
+    {
+      "id": "i11",
+      "categoryId": "c02",
+      "name": "Drawing",
+      "malayalamName": "ചിത്രരചന",
+      "type": "individual"
+    },
+    {
+      "id": "i12",
+      "categoryId": "c02",
+      "name": "Quiz",
+      "malayalamName": "ക്വിസ്",
+      "type": "group"
+    },
+    {
+      "id": "i13",
+      "categoryId": "c03",
+      "name": "Quran Recitation",
+      "malayalamName": "ഖുർആൻ പാരായണം",
+      "type": "individual"
+    },
+    {
+      "id": "i14",
+      "categoryId": "c03",
+      "name": "Mappilappattu",
+      "malayalamName": "മാപ്പിളപ്പാട്ട്",
+      "type": "individual"
+    },
+    {
+      "id": "i15",
+      "categoryId": "c03",
+      "name": "Speech",
+      "malayalamName": "പ്രസംഗം",
+      "type": "individual"
+    },
+    {
+      "id": "i16",
+      "categoryId": "c03",
+      "name": "Skit",
+      "malayalamName": "സ്കിറ്റ്",
+      "type": "group"
+    },
+    {
+      "id": "i17",
+      "categoryId": "c03",
+      "name": "Mono Act",
+      "malayalamName": "മോണോ ആക്ട്",
+      "type": "individual"
+    },
+    {
+      "id": "i18",
+      "categoryId": "c03",
+      "name": "Group Song",
+      "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
+      "type": "group"
+    },
+    {
+      "id": "i19",
+      "categoryId": "c04",
+      "name": "Quran Recitation",
+      "malayalamName": "ഖുർആൻ പാരായണം",
+      "type": "individual"
+    },
+    {
+      "id": "i20",
+      "categoryId": "c04",
+      "name": "Mappilappattu",
+      "malayalamName": "മാപ്പിളപ്പാട്ട്",
+      "type": "individual"
+    },
+    {
+      "id": "i21",
+      "categoryId": "c04",
+      "name": "Speech",
+      "malayalamName": "പ്രസംഗം",
+      "type": "individual"
+    },
+    {
+      "id": "i22",
+      "categoryId": "c04",
+      "name": "Debate",
+      "malayalamName": "ഡിബേറ്റ്",
+      "type": "individual"
+    },
+    {
+      "id": "i23",
+      "categoryId": "c04",
+      "name": "Drama",
+      "malayalamName": "നാടകം",
+      "type": "group"
+    },
+    {
+      "id": "i24",
+      "categoryId": "c04",
+      "name": "Group Song",
+      "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
+      "type": "group"
+    },
+    {
+      "id": "i25",
+      "categoryId": "c05",
+      "name": "Quran Recitation",
+      "malayalamName": "ഖുർആൻ പാരായണം",
+      "type": "individual"
+    },
+    {
+      "id": "i26",
+      "categoryId": "c05",
+      "name": "Mappilappattu",
+      "malayalamName": "മാപ്പിളപ്പാട്ട്",
+      "type": "individual"
+    },
+    {
+      "id": "i27",
+      "categoryId": "c05",
+      "name": "Speech",
+      "malayalamName": "പ്രസംഗം",
+      "type": "individual"
+    },
+    {
+      "id": "i28",
+      "categoryId": "c05",
+      "name": "Drama",
+      "malayalamName": "നാടകം",
+      "type": "group"
+    },
+    {
+      "id": "i29",
+      "categoryId": "c05",
+      "name": "Group Song",
+      "malayalamName": "ഗ്രൂപ്പ് ഗാനം",
+      "type": "group"
+    },
+    {
+      "id": "i30",
+      "categoryId": "c05",
+      "name": "Debate",
+      "malayalamName": "ഡിബേറ്റ്",
+      "type": "individual"
+    }
   ],
-  "results": [
-    { "id": "r001", "itemId": "i01", "zoneId": "z07", "position": 1 },
-    { "id": "r002", "itemId": "i01", "zoneId": "z04", "position": 2 },
-    { "id": "r003", "itemId": "i01", "zoneId": "z09", "position": 3 },
-    { "id": "r004", "itemId": "i02", "zoneId": "z01", "position": 1 },
-    { "id": "r005", "itemId": "i02", "zoneId": "z07", "position": 2 },
-    { "id": "r006", "itemId": "i02", "zoneId": "z05", "position": 3 },
-    { "id": "r007", "itemId": "i03", "zoneId": "z09", "position": 1 },
-    { "id": "r008", "itemId": "i03", "zoneId": "z02", "position": 2 },
-    { "id": "r009", "itemId": "i03", "zoneId": "z07", "position": 3 },
-    { "id": "r010", "itemId": "i04", "zoneId": "z04", "position": 1 },
-    { "id": "r011", "itemId": "i04", "zoneId": "z07", "position": 2 },
-    { "id": "r012", "itemId": "i04", "zoneId": "z01", "position": 3 },
-    { "id": "r013", "itemId": "i05", "zoneId": "z07", "position": 1 },
-    { "id": "r014", "itemId": "i05", "zoneId": "z09", "position": 2 },
-    { "id": "r015", "itemId": "i05", "zoneId": "z04", "position": 3 },
-    { "id": "r016", "itemId": "i06", "zoneId": "z09", "position": 1 },
-    { "id": "r017", "itemId": "i06", "zoneId": "z04", "position": 2 },
-    { "id": "r018", "itemId": "i06", "zoneId": "z07", "position": 3 },
-    { "id": "r019", "itemId": "i07", "zoneId": "z04", "position": 1 },
-    { "id": "r020", "itemId": "i07", "zoneId": "z07", "position": 2 },
-    { "id": "r021", "itemId": "i07", "zoneId": "z01", "position": 3 },
-    { "id": "r022", "itemId": "i08", "zoneId": "z09", "position": 1 },
-    { "id": "r023", "itemId": "i08", "zoneId": "z04", "position": 2 },
-    { "id": "r024", "itemId": "i08", "zoneId": "z05", "position": 3 },
-    { "id": "r025", "itemId": "i09", "zoneId": "z07", "position": 1 },
-    { "id": "r026", "itemId": "i09", "zoneId": "z04", "position": 2 },
-    { "id": "r027", "itemId": "i09", "zoneId": "z09", "position": 3 },
-    { "id": "r028", "itemId": "i10", "zoneId": "z04", "position": 1 },
-    { "id": "r029", "itemId": "i10", "zoneId": "z09", "position": 2 },
-    { "id": "r030", "itemId": "i10", "zoneId": "z01", "position": 3 },
-    { "id": "r031", "itemId": "i11", "zoneId": "z07", "position": 1 },
-    { "id": "r032", "itemId": "i11", "zoneId": "z04", "position": 2 },
-    { "id": "r033", "itemId": "i11", "zoneId": "z02", "position": 3 },
-    { "id": "r034", "itemId": "i12", "zoneId": "z04", "position": 1 },
-    { "id": "r035", "itemId": "i12", "zoneId": "z07", "position": 2 },
-    { "id": "r036", "itemId": "i12", "zoneId": "z09", "position": 3 },
-    { "id": "r037", "itemId": "i13", "zoneId": "z09", "position": 1 },
-    { "id": "r038", "itemId": "i13", "zoneId": "z04", "position": 2 },
-    { "id": "r039", "itemId": "i13", "zoneId": "z07", "position": 3 },
-    { "id": "r040", "itemId": "i14", "zoneId": "z04", "position": 1 },
-    { "id": "r041", "itemId": "i14", "zoneId": "z09", "position": 2 },
-    { "id": "r042", "itemId": "i14", "zoneId": "z01", "position": 3 },
-    { "id": "r043", "itemId": "i15", "zoneId": "z07", "position": 1 },
-    { "id": "r044", "itemId": "i15", "zoneId": "z04", "position": 2 },
-    { "id": "r045", "itemId": "i15", "zoneId": "z09", "position": 3 },
-    { "id": "r046", "itemId": "i16", "zoneId": "z04", "position": 1 },
-    { "id": "r047", "itemId": "i16", "zoneId": "z09", "position": 2 },
-    { "id": "r048", "itemId": "i16", "zoneId": "z07", "position": 3 },
-    { "id": "r049", "itemId": "i17", "zoneId": "z09", "position": 1 },
-    { "id": "r050", "itemId": "i17", "zoneId": "z07", "position": 2 },
-    { "id": "r051", "itemId": "i17", "zoneId": "z04", "position": 3 },
-    { "id": "r052", "itemId": "i18", "zoneId": "z01", "position": 1 },
-    { "id": "r053", "itemId": "i18", "zoneId": "z04", "position": 2 },
-    { "id": "r054", "itemId": "i18", "zoneId": "z07", "position": 3 },
-    { "id": "r055", "itemId": "i19", "zoneId": "z04", "position": 1 },
-    { "id": "r056", "itemId": "i19", "zoneId": "z07", "position": 2 },
-    { "id": "r057", "itemId": "i19", "zoneId": "z09", "position": 3 },
-    { "id": "r058", "itemId": "i20", "zoneId": "z09", "position": 1 },
-    { "id": "r059", "itemId": "i20", "zoneId": "z04", "position": 2 },
-    { "id": "r060", "itemId": "i20", "zoneId": "z07", "position": 3 },
-    { "id": "r061", "itemId": "i21", "zoneId": "z04", "position": 1 },
-    { "id": "r062", "itemId": "i21", "zoneId": "z07", "position": 2 },
-    { "id": "r063", "itemId": "i21", "zoneId": "z01", "position": 3 },
-    { "id": "r064", "itemId": "i22", "zoneId": "z09", "position": 1 },
-    { "id": "r065", "itemId": "i22", "zoneId": "z04", "position": 2 },
-    { "id": "r066", "itemId": "i22", "zoneId": "z07", "position": 3 },
-    { "id": "r067", "itemId": "i23", "zoneId": "z04", "position": 1 },
-    { "id": "r068", "itemId": "i23", "zoneId": "z09", "position": 2 },
-    { "id": "r069", "itemId": "i23", "zoneId": "z01", "position": 3 },
-    { "id": "r070", "itemId": "i24", "zoneId": "z07", "position": 1 },
-    { "id": "r071", "itemId": "i24", "zoneId": "z04", "position": 2 },
-    { "id": "r072", "itemId": "i24", "zoneId": "z09", "position": 3 },
-    { "id": "r073", "itemId": "i25", "zoneId": "z04", "position": 1 },
-    { "id": "r074", "itemId": "i25", "zoneId": "z09", "position": 2 },
-    { "id": "r075", "itemId": "i25", "zoneId": "z07", "position": 3 },
-    { "id": "r076", "itemId": "i26", "zoneId": "z09", "position": 1 },
-    { "id": "r077", "itemId": "i26", "zoneId": "z07", "position": 2 },
-    { "id": "r078", "itemId": "i26", "zoneId": "z04", "position": 3 },
-    { "id": "r079", "itemId": "i27", "zoneId": "z04", "position": 1 },
-    { "id": "r080", "itemId": "i27", "zoneId": "z09", "position": 2 },
-    { "id": "r081", "itemId": "i27", "zoneId": "z07", "position": 3 },
-    { "id": "r082", "itemId": "i28", "zoneId": "z09", "position": 1 },
-    { "id": "r083", "itemId": "i28", "zoneId": "z04", "position": 2 },
-    { "id": "r084", "itemId": "i28", "zoneId": "z07", "position": 3 },
-    { "id": "r085", "itemId": "i29", "zoneId": "z04", "position": 1 },
-    { "id": "r086", "itemId": "i29", "zoneId": "z07", "position": 2 },
-    { "id": "r087", "itemId": "i29", "zoneId": "z09", "position": 3 },
-    { "id": "r088", "itemId": "i30", "zoneId": "z09", "position": 1 },
-    { "id": "r089", "itemId": "i30", "zoneId": "z04", "position": 2 },
-    { "id": "r090", "itemId": "i30", "zoneId": "z07", "position": 3 }
-  ],
+  "results": [],
   "news": [
     {
       "id": "n01",
@@ -229,4 +412,3 @@
     }
   ]
 }
-
