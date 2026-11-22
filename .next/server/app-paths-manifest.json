@@ -1,9 +1,0 @@
-{
-  "/news/page": "app/news/page.js",
-  "/scores/page": "app/scores/page.js",
-  "/page": "app/page.js",
-  "/details/page": "app/details/page.js",
-  "/admin/dashboard/page": "app/admin/dashboard/page.js",
-  "/api/admin/results/route": "app/api/admin/results/route.js",
-  "/api/data/route": "app/api/data/route.js"
-}
