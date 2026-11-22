@@ -111,3 +111,4 @@ export function getCategoryMatrix(categoryId: string, db: DB): CategoryMatrix | 
 
   return { category, items, rows };
 }
+

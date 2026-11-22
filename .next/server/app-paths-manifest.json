@@ -1,0 +1,10 @@
+{
+  "/page": "app/page.js",
+  "/scores/page": "app/scores/page.js",
+  "/details/page": "app/details/page.js",
+  "/api/data/route": "app/api/data/route.js",
+  "/api/details/route": "app/api/details/route.js",
+  "/api/news/route": "app/api/news/route.js",
+  "/api/leaderboard/route": "app/api/leaderboard/route.js",
+  "/news/page": "app/news/page.js"
+}

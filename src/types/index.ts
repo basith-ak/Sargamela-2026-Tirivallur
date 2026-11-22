@@ -107,3 +107,4 @@ export interface CategoryMatrix {
   items: Item[];
   rows: CategoryMatrixRow[];
 }
+
