@@ -1,0 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;700&family=Noto+Sans+Malayalam:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --crimson: #C93044;
+  --maroon: #7A1510;
+  --maroon-dark: #3A0505;
+  --gold: #F9D84A;
+  --gold-dark: #F2C230;
+  --bg: #F5F6FA;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg);
+  color: #111;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top gradient bar */
+.gradient-top-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #C93044 0%, #F9D84A 50%, #F97316 100%);
+  width: 100%;
+}
+
+/* Fonts */
+.font-oswald { font-family: 'Oswald', sans-serif; }
+.font-inter { font-family: 'Inter', sans-serif; }
+.font-mono-num { font-family: 'Roboto Mono', monospace; }
+.font-ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+
+/* Malayalam text */
+.ml-text {
+  font-family: 'Noto Sans Malayalam', 'Manjari', sans-serif;
+}
+
+/* Vertical text for table headers */
+.vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-family: 'Noto Sans Malayalam', sans-serif;
+  line-height: 1.2;
+}
+
+/* Ticker animation */
+@keyframes ticker {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+.ticker-animate {
+  display: inline-block;
+  animation: ticker 20s linear infinite;
+  white-space: nowrap;
+}
+
+/* Blink animation */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* Card shadows */
+.card-shadow {
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #C93044;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A02035;
+}
+
+/* Table styles */
+.results-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.results-table th,
+.results-table td {
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+.results-table th:first-child,
+.results-table td:first-child {
+  border-left: 1px solid #e5e7eb;
+}
+.results-table thead tr:first-child th {
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Sticky first column */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+}
+
+/* Gradient backgrounds */
+.bg-gradient-crimson {
+  background: linear-gradient(135deg, #C93044 0%, #A02035 100%);
+}
+.bg-gradient-maroon {
+  background: linear-gradient(180deg, #7A1510 0%, #3A0505 100%);
+}
+.bg-gradient-gold {
+  background: linear-gradient(135deg, #F9D84A 0%, #F2C230 100%);
+}
+.bg-gradient-hero {
+  background: linear-gradient(135deg, #1A0202 0%, #3A0505 40%, #0A0A1A 100%);
+}
+.bg-gradient-green {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+}
+
+/* Menu overlay */
+.menu-overlay {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Progress bar */
+.progress-bar {
+  transition: width 0.6s ease;
+}
+
+/* Expand animation */
+.expand-content {
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+}

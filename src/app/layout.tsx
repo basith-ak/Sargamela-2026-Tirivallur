@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Sargamela 2026 | MSM Kozhikode South",
+  description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival organised by MSM Kozhikode South",
+  keywords: "Sargamela, 2026, MSM, Kozhikode South, Madrasa, Arts Festival, Scoreboard",
+  icons: {
+    icon: '/favicon.svg',
+  },
+  openGraph: {
+    title: "Sargamela 2026-27 | MSM Kozhikode South",
+    description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="ml">
+      <head>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
