@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, logAudit } from '@/lib/data';
+import { isAuthorized } from '@/lib/auth';
 import { Category } from '@/types';
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
-
-function checkAuth(request: NextRequest): boolean {
-  return request.headers.get('x-admin-password') === ADMIN_PASSWORD;
-}
-
 // GET /api/admin/categories
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const db = readDB();
+    const db = await readDB();
     const categoriesWithStats = db.categories.map((cat) => {
       const categoryItems = db.items.filter((i) => i.categoryId === cat.id);
       const categoryItemIds = new Set(categoryItems.map((i) => i.id));
@@ -33,13 +28,13 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/categories
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const body = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     // Reorder action
     if (body.action === 'reorder') {
@@ -53,8 +48,8 @@ export async function POST(request: NextRequest) {
         if (cat) cat.order = index + 1;
       });
 
-      writeDB(db);
       logAudit(db, 'REORDER_CATEGORIES', `Reordered ${orderedIds.length} categories`);
+      await writeDB(db);
       return NextResponse.json({ ok: true });
     }
 
@@ -63,8 +58,8 @@ export async function POST(request: NextRequest) {
       const cat = db.categories.find((c) => c.id === body.id);
       if (!cat) return NextResponse.json({ error: 'Category not found' }, { status: 404 });
       cat.showTotal = !cat.showTotal;
-      writeDB(db);
       logAudit(db, 'TOGGLE_CATEGORY_SHOW_TOTAL', `Set showTotal=${cat.showTotal} for ${cat.name}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, category: cat });
     }
 
@@ -95,8 +90,8 @@ export async function POST(request: NextRequest) {
       if (typeof order === 'number') cat.order = order;
       if (description !== undefined) cat.description = description;
 
-      writeDB(db);
       logAudit(db, 'EDIT_CATEGORY', `Updated category ${cat.name}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, category: cat });
     } else {
       // Add
@@ -111,8 +106,8 @@ export async function POST(request: NextRequest) {
       };
 
       db.categories.push(newCategory);
-      writeDB(db);
       logAudit(db, 'ADD_CATEGORY', `Created category ${newCategory.name}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, category: newCategory });
     }
   } catch (error) {
@@ -122,13 +117,13 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/admin/categories
 export async function DELETE(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const { id } = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     const catIndex = db.categories.findIndex((c) => c.id === id);
     if (catIndex === -1) {
@@ -147,12 +142,12 @@ export async function DELETE(request: NextRequest) {
     db.items = db.items.filter((i) => i.categoryId !== id);
     db.results = db.results.filter((r) => !itemIds.has(r.itemId));
 
-    writeDB(db);
     logAudit(
       db,
       'DELETE_CATEGORY',
       `Deleted category ${catName}, removing ${itemsToDelete.length} item(s) and ${deletedResultsCount} result(s)`
     );
+    await writeDB(db);
 
     return NextResponse.json({
       ok: true,

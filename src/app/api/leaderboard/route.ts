@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = readDB();
+    const db = await readDB();
     const leaderboard = computeLeaderboard(db, false);
     return NextResponse.json(leaderboard);
   } catch (error) {

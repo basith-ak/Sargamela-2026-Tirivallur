@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, computeLeaderboard, logAudit } from '@/lib/data';
+import { isAuthorized } from '@/lib/auth';
 import { Zone } from '@/types';
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
-
-function checkAuth(request: NextRequest): boolean {
-  return request.headers.get('x-admin-password') === ADMIN_PASSWORD;
-}
-
 // GET /api/admin/zones - list all zones with result count & points
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const db = readDB();
+    const db = await readDB();
     const leaderboard = computeLeaderboard(db, true);
     const scoreMap = new Map(leaderboard.map((l) => [l.zone.id, l.totalPoints]));
 
@@ -34,13 +29,13 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/zones - Add or Edit zone, or reorder
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const body = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     // Reorder action
     if (body.action === 'reorder') {
@@ -54,8 +49,8 @@ export async function POST(request: NextRequest) {
         if (zone) zone.order = index + 1;
       });
 
-      writeDB(db);
       logAudit(db, 'REORDER_ZONES', `Reordered ${orderedIds.length} zones`);
+      await writeDB(db);
       return NextResponse.json({ ok: true });
     }
 
@@ -64,8 +59,8 @@ export async function POST(request: NextRequest) {
       const zone = db.zones.find((z) => z.id === body.id);
       if (!zone) return NextResponse.json({ error: 'Zone not found' }, { status: 404 });
       zone.active = !zone.active;
-      writeDB(db);
       logAudit(db, 'TOGGLE_ZONE_ACTIVE', `Toggled ${zone.displayName || zone.name} active=${zone.active}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, zone });
     }
 
@@ -96,8 +91,8 @@ export async function POST(request: NextRequest) {
       if (color !== undefined) zone.color = color;
       if (logo !== undefined) zone.logo = logo;
 
-      writeDB(db);
       logAudit(db, 'EDIT_ZONE', `Updated zone ${zone.displayName}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, zone });
     } else {
       // Add
@@ -114,8 +109,8 @@ export async function POST(request: NextRequest) {
       };
 
       db.zones.push(newZone);
-      writeDB(db);
       logAudit(db, 'ADD_ZONE', `Created zone ${newZone.displayName}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, zone: newZone });
     }
   } catch (error) {
@@ -126,13 +121,13 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/admin/zones
 export async function DELETE(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const { id } = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     const zoneIndex = db.zones.findIndex((z) => z.id === id);
     if (zoneIndex === -1) {
@@ -146,8 +141,8 @@ export async function DELETE(request: NextRequest) {
     db.zones.splice(zoneIndex, 1);
     db.results = db.results.filter((r) => r.zoneId !== id);
 
-    writeDB(db);
     logAudit(db, 'DELETE_ZONE', `Deleted zone ${zoneName} and ${deletedResultsCount} associated result(s)`);
+    await writeDB(db);
 
     return NextResponse.json({ ok: true, deletedResultsCount });
   } catch (error) {

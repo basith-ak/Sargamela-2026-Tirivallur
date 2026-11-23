@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const db = readDB();
+    const db = await readDB();
     const activeZones = db.zones.filter((z) => z.active !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const sortedCategories = [...db.categories].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const leaderboard = computeLeaderboard(db, false);

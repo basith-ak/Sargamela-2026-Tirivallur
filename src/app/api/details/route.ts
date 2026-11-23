@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export async function GET(request: NextRequest) {
   try {
-    const db = readDB();
+    const db = await readDB();
     const sortedCategories = [...db.categories].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const { searchParams } = new URL(request.url);
     const categoryParam = searchParams.get('category') || (sortedCategories[0]?.id ?? 'c01');

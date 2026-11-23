@@ -1,19 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, computeLeaderboard, logAudit } from '@/lib/data';
+import { isAuthorized } from '@/lib/auth';
 import { Result, News } from '@/types';
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
-
-function checkAuth(request: NextRequest): boolean {
-  return request.headers.get('x-admin-password') === ADMIN_PASSWORD;
-}
 
 // GET /api/admin/results?itemId=...
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const itemId = searchParams.get('itemId');
-    const db = readDB();
+    const db = await readDB();
 
     if (itemId) {
       const results = db.results.filter((r) => r.itemId === itemId);
@@ -29,13 +24,13 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/results
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const body = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     // Clear all results for an item
     if (body.action === 'clear-item-results') {
@@ -44,9 +39,9 @@ export async function POST(request: NextRequest) {
       const count = db.results.filter((r) => r.itemId === itemId).length;
 
       db.results = db.results.filter((r) => r.itemId !== itemId);
-      writeDB(db);
 
       logAudit(db, 'CLEAR_ITEM_RESULTS', `Cleared ${count} result(s) for item ${item?.name || itemId}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, clearedCount: count, leaderboard: computeLeaderboard(db) });
     }
 
@@ -115,7 +110,6 @@ export async function POST(request: NextRequest) {
 
       // 4. Optionally trigger flash news entry
       if (triggerFlashNews) {
-        const itemDisplayName = item.malayalamName ? `${item.name} (${item.malayalamName})` : item.name;
         const flashNews: News = {
           id: `n_${Date.now()}`,
           title: `Results Announced: ${item.name}`,
@@ -135,12 +129,12 @@ export async function POST(request: NextRequest) {
         db.news.unshift(flashNews);
       }
 
-      writeDB(db);
       logAudit(
         db,
         'SAVE_ITEM_RESULTS',
         `Recorded results for item ${item.name}: ${zoneResultMap.size} zone entries. Status: ${item.status}.`
       );
+      await writeDB(db);
 
       return NextResponse.json({
         ok: true,
@@ -152,7 +146,7 @@ export async function POST(request: NextRequest) {
     // Single result delete
     if (body.action === 'delete') {
       db.results = db.results.filter((r) => r.id !== body.id);
-      writeDB(db);
+      await writeDB(db);
       return NextResponse.json({ ok: true, leaderboard: computeLeaderboard(db) });
     }
 
@@ -175,7 +169,7 @@ export async function POST(request: NextRequest) {
       };
 
       db.results.push(newResult);
-      writeDB(db);
+      await writeDB(db);
 
       return NextResponse.json({ ok: true, result: newResult, leaderboard: computeLeaderboard(db) });
     }

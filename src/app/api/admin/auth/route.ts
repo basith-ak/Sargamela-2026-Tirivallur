@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
+import { getExpectedPassword } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
-    const headerPwd = request.headers.get('x-admin-password');
-    if (headerPwd === ADMIN_PASSWORD) {
+    const expected = getExpectedPassword();
+    const headerPwd = (request.headers.get('x-admin-password') || '').trim();
+    if (headerPwd && headerPwd === expected) {
       return NextResponse.json({ ok: true });
     }
 
-    const body = await request.json();
-    if (body.password === ADMIN_PASSWORD) {
+    const body = await request.json().catch(() => ({}));
+    const bodyPwd = (body.password || '').trim();
+    if (bodyPwd === expected) {
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ error: 'Incorrect password' }, { status: 401 });

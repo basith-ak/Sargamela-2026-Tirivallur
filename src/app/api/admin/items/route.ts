@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, logAudit } from '@/lib/data';
+import { isAuthorized } from '@/lib/auth';
 import { Item } from '@/types';
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
-
-function checkAuth(request: NextRequest): boolean {
-  return request.headers.get('x-admin-password') === ADMIN_PASSWORD;
-}
 
 // GET /api/admin/items
 export async function GET(request: NextRequest) {
   try {
-    const db = readDB();
+    const db = await readDB();
     const { searchParams } = new URL(request.url);
     const categoryId = searchParams.get('categoryId');
     const type = searchParams.get('type');
@@ -43,13 +38,13 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/items
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const body = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     // Duplicate Item
     if (body.action === 'duplicate') {
@@ -66,8 +61,8 @@ export async function POST(request: NextRequest) {
       };
 
       db.items.push(newItem);
-      writeDB(db);
       logAudit(db, 'DUPLICATE_ITEM', `Duplicated item ${sourceItem.name} as ${newItem.name}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, item: newItem });
     }
 
@@ -83,8 +78,8 @@ export async function POST(request: NextRequest) {
         if (item) item.order = index + 1;
       });
 
-      writeDB(db);
       logAudit(db, 'REORDER_ITEMS', `Reordered ${orderedIds.length} items`);
+      await writeDB(db);
       return NextResponse.json({ ok: true });
     }
 
@@ -138,8 +133,8 @@ export async function POST(request: NextRequest) {
         importedCount++;
       }
 
-      writeDB(db);
       logAudit(db, 'IMPORT_CSV_ITEMS', `Imported ${importedCount} items via CSV`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, importedCount });
     }
 
@@ -170,8 +165,8 @@ export async function POST(request: NextRequest) {
       if (status) item.status = status;
       if (typeof gradeEligible === 'boolean') item.gradeEligible = gradeEligible;
 
-      writeDB(db);
       logAudit(db, 'EDIT_ITEM', `Updated item ${item.name}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, item });
     } else {
       // Add
@@ -190,8 +185,8 @@ export async function POST(request: NextRequest) {
       };
 
       db.items.push(newItem);
-      writeDB(db);
       logAudit(db, 'ADD_ITEM', `Created item ${newItem.name}`);
+      await writeDB(db);
       return NextResponse.json({ ok: true, item: newItem });
     }
   } catch (error) {
@@ -201,13 +196,13 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/admin/items
 export async function DELETE(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const { id } = await request.json();
-    const db = readDB();
+    const db = await readDB();
 
     const itemIndex = db.items.findIndex((i) => i.id === id);
     if (itemIndex === -1) {
@@ -220,8 +215,8 @@ export async function DELETE(request: NextRequest) {
     db.items.splice(itemIndex, 1);
     db.results = db.results.filter((r) => r.itemId !== id);
 
-    writeDB(db);
     logAudit(db, 'DELETE_ITEM', `Deleted item ${itemName} and ${deletedResultsCount} associated result(s)`);
+    await writeDB(db);
 
     return NextResponse.json({ ok: true, deletedResultsCount });
   } catch (error) {

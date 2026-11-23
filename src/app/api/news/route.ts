@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { readDB } from '@/lib/data';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function GET() {
   try {
-    const db = readDB();
+    const db = await readDB();
 
     // Sort: flash+pinned first, then by date desc
     const sorted = [...db.news].sort((a, b) => {
@@ -17,4 +20,3 @@ export async function GET() {
     return NextResponse.json({ error: 'Failed to get news' }, { status: 500 });
   }
 }
-

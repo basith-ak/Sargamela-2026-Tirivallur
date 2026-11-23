@@ -1,20 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB } from '@/lib/data';
+import { isAuthorized } from '@/lib/auth';
 import { News } from '@/types';
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
-
-function checkAuth(request: NextRequest): boolean {
-  return request.headers.get('x-admin-password') === ADMIN_PASSWORD;
-}
-
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const body = await request.json();
-  const db = readDB();
+  const db = await readDB();
 
   const news: News = {
     id: `n${Date.now()}`,
@@ -29,22 +24,21 @@ export async function POST(request: NextRequest) {
   };
 
   db.news.unshift(news);
-  writeDB(db);
+  await writeDB(db);
 
   return NextResponse.json({ ok: true, news });
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const body = await request.json();
-  const db = readDB();
+  const db = await readDB();
 
   db.news = db.news.filter(n => n.id !== body.id);
-  writeDB(db);
+  await writeDB(db);
 
   return NextResponse.json({ ok: true });
 }
-

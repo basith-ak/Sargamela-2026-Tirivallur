@@ -24,15 +24,17 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError('');
 
+    const trimmedPassword = password.trim();
+
     try {
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password: trimmedPassword }),
       });
 
       if (res.ok) {
-        sessionStorage.setItem('admin_token', password);
+        sessionStorage.setItem('admin_token', trimmedPassword);
         router.push('/admin/dashboard');
       } else {
         setError('Incorrect password. Please try again.');
@@ -116,4 +118,3 @@ export default function AdminLoginPage() {
     </div>
   );
 }
-

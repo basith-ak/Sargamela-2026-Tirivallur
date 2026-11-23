@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, computeLeaderboard, logAudit } from '@/lib/data';
+import { isAuthorized } from '@/lib/auth';
 import { ScoringConfig } from '@/types';
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'sargamela2026';
-
-function checkAuth(request: NextRequest): boolean {
-  return request.headers.get('x-admin-password') === ADMIN_PASSWORD;
-}
 
 // GET /api/admin/scoring
 export async function GET() {
   try {
-    const db = readDB();
+    const db = await readDB();
     return NextResponse.json(db.scoringConfig);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch scoring config' }, { status: 500 });
@@ -20,13 +15,13 @@ export async function GET() {
 
 // POST /api/admin/scoring
 export async function POST(request: NextRequest) {
-  if (!checkAuth(request)) {
+  if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const body = (await request.json()) as ScoringConfig;
-    const db = readDB();
+    const db = await readDB();
 
     if (!body || !Array.isArray(body.positions) || !Array.isArray(body.grades)) {
       return NextResponse.json({ error: 'Invalid scoring config structure' }, { status: 400 });
@@ -53,8 +48,6 @@ export async function POST(request: NextRequest) {
       grades: cleanGrades,
     };
 
-    writeDB(db);
-
     // Recalculate leaderboard
     const newLeaderboard = computeLeaderboard(db);
 
@@ -63,6 +56,7 @@ export async function POST(request: NextRequest) {
       'UPDATE_SCORING_CONFIG',
       `Updated scoring config: ${cleanPositions.length} positions, ${cleanGrades.length} grades. Recalculated all leaderboard totals.`
     );
+    await writeDB(db);
 
     return NextResponse.json({
       ok: true,

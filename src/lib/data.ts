@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import {
   DB,
   Zone,
@@ -13,7 +14,18 @@ import {
 
 import { DEFAULT_SCORING_CONFIG } from '@/lib/constants';
 
-const DB_PATH = path.join(process.cwd(), 'src', 'lib', 'db.json');
+const isVercel = Boolean(process.env.VERCEL);
+const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const BLOB_DB_KEY = 'db.json';
+
+// In-memory cache
+let memoryCache: DB | null = null;
+let memoryCacheTimestamp = 0;
+const CACHE_TTL_MS = 1500;
+
+// Local / tmp file paths
+const LOCAL_DB_PATH = path.join(process.cwd(), 'src', 'lib', 'db.json');
+const TMP_DB_PATH = path.join(os.tmpdir(), 'sargamela_db.json');
 
 function ensureMigration(db: any): DB {
   let changed = false;
@@ -75,52 +87,176 @@ function ensureMigration(db: any): DB {
     changed = true;
   }
 
-  if (changed) {
-    try {
-      fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf-8');
-    } catch (e) {
-      console.error('Failed to auto-migrate db.json', e);
-    }
-  }
-
   return db as DB;
 }
 
-export function readDB(): DB {
+function getDefaultDB(): DB {
+  return {
+    eventInfo: {
+      name: 'Sargamela 2026-27',
+      edition: '2026-27',
+      organizer: 'MSM Kozhikode South',
+      status: 'Upcoming',
+      totalZones: 12,
+      totalCategories: 5,
+      contactEmail: 'msm.kozhikodesouth@gmail.com',
+      contactPhone: '+91 9876543210',
+      instagramUrl: 'https://instagram.com/msmkozhikodesouth',
+      youtubeUrl: 'https://youtube.com/@msmkozhikodesouth',
+      bannerImage: null,
+    },
+    scoringConfig: DEFAULT_SCORING_CONFIG,
+    zones: [],
+    categories: [],
+    items: [],
+    results: [],
+    news: [],
+    latestUpdates: [],
+    auditLogs: [],
+  };
+}
+
+function readBundledSeed(): DB {
   try {
-    const raw = fs.readFileSync(DB_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return ensureMigration(parsed);
-  } catch (error) {
-    console.error('Error reading DB, using defaults', error);
-    return {
-      eventInfo: {
-        name: 'Sargamela 2026-27',
-        edition: '2026-27',
-        organizer: 'MSM Kozhikode South',
-        status: 'Upcoming',
-        totalZones: 12,
-        totalCategories: 5,
-        contactEmail: 'msm.kozhikodesouth@gmail.com',
-        contactPhone: '+91 9876543210',
-        instagramUrl: 'https://instagram.com/msmkozhikodesouth',
-        youtubeUrl: 'https://youtube.com/@msmkozhikodesouth',
-        bannerImage: null,
-      },
-      scoringConfig: DEFAULT_SCORING_CONFIG,
-      zones: [],
-      categories: [],
-      items: [],
-      results: [],
-      news: [],
-      latestUpdates: [],
-      auditLogs: [],
-    };
+    if (fs.existsSync(LOCAL_DB_PATH)) {
+      const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf-8');
+      return JSON.parse(raw);
+    }
+  } catch (err) {
+    console.error('Failed to read bundled seed db.json:', err);
+  }
+  return getDefaultDB();
+}
+
+// ---------------------------------------------------------------------------
+// Vercel Blob helpers (used when BLOB_READ_WRITE_TOKEN is set)
+// ---------------------------------------------------------------------------
+
+async function blobRead(): Promise<DB | null> {
+  if (!hasBlobToken) return null;
+  try {
+    const { list } = await import('@vercel/blob');
+    const { blobs } = await list({ prefix: BLOB_DB_KEY, limit: 1 });
+    if (blobs.length === 0) return null;
+    const url = blobs[0].downloadUrl || blobs[0].url;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data as DB;
+  } catch (e) {
+    console.warn('Vercel Blob read skipped/failed:', e);
+    return null;
   }
 }
 
-export function writeDB(data: DB): void {
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+async function blobWrite(data: DB): Promise<boolean> {
+  if (!hasBlobToken) return false;
+  try {
+    const { put, list, del } = await import('@vercel/blob');
+    const { blobs } = await list({ prefix: BLOB_DB_KEY });
+    for (const b of blobs) {
+      await del(b.url).catch(() => {});
+    }
+    const body = JSON.stringify(data, null, 2);
+    await put(BLOB_DB_KEY, body, {
+      access: 'public',
+      contentType: 'application/json',
+      addRandomSuffix: false,
+    });
+    return true;
+  } catch (e) {
+    console.warn('Vercel Blob write failed:', e);
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Public API: readDB / writeDB
+// ---------------------------------------------------------------------------
+
+export async function readDB(): Promise<DB> {
+  const now = Date.now();
+  if (memoryCache && now - memoryCacheTimestamp < CACHE_TTL_MS) {
+    return memoryCache;
+  }
+
+  let dbData: DB | null = null;
+
+  if (isVercel) {
+    // 1. Try Vercel Blob if token available
+    if (hasBlobToken) {
+      dbData = await blobRead();
+    }
+
+    // 2. If no blob data, try /tmp file
+    if (!dbData) {
+      try {
+        if (fs.existsSync(TMP_DB_PATH)) {
+          const raw = fs.readFileSync(TMP_DB_PATH, 'utf-8');
+          dbData = JSON.parse(raw);
+        }
+      } catch (err) {
+        console.warn('Failed reading /tmp/sargamela_db.json:', err);
+      }
+    }
+
+    // 3. Fallback to bundled seed db.json
+    if (!dbData) {
+      dbData = readBundledSeed();
+      // Write to /tmp so future requests on this container find it
+      try {
+        fs.writeFileSync(TMP_DB_PATH, JSON.stringify(dbData, null, 2), 'utf-8');
+      } catch (e) {
+        console.warn('Could not write seed to /tmp:', e);
+      }
+    }
+  } else {
+    // Local environment
+    try {
+      if (fs.existsSync(LOCAL_DB_PATH)) {
+        const raw = fs.readFileSync(LOCAL_DB_PATH, 'utf-8');
+        dbData = JSON.parse(raw);
+      } else {
+        dbData = getDefaultDB();
+      }
+    } catch {
+      dbData = getDefaultDB();
+    }
+  }
+
+  const migrated = ensureMigration(dbData);
+  memoryCache = migrated;
+  memoryCacheTimestamp = now;
+  return migrated;
+}
+
+export async function writeDB(data: DB): Promise<void> {
+  const migrated = ensureMigration(data);
+  memoryCache = migrated;
+  memoryCacheTimestamp = Date.now();
+
+  if (isVercel) {
+    // Write to /tmp (always writable in AWS Lambda / Vercel serverless)
+    try {
+      fs.writeFileSync(TMP_DB_PATH, JSON.stringify(migrated, null, 2), 'utf-8');
+    } catch (err) {
+      console.warn('Failed writing to /tmp/sargamela_db.json:', err);
+    }
+
+    // If Blob storage configured, also save to Blob asynchronously
+    if (hasBlobToken) {
+      await blobWrite(migrated).catch((err) => {
+        console.warn('Blob background sync failed:', err);
+      });
+    }
+  } else {
+    // Local dev: write to src/lib/db.json
+    try {
+      fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(migrated, null, 2), 'utf-8');
+    } catch (err) {
+      console.error('Failed writing to local db.json:', err);
+    }
+  }
 }
 
 export function logAudit(db: DB, action: string, details: string, user: string = 'admin') {
@@ -189,7 +325,7 @@ export function computeLeaderboard(db: DB, includeInactive: boolean = false): Zo
     const item = items.find((i) => i.id === result.itemId);
     if (!item) continue;
     const zoneScores = scoreMap[result.zoneId];
-    if (!zoneScores) continue; // inactive or deleted zone
+    if (!zoneScores) continue;
 
     const isGroup = item.type === 'group';
     const points = calculatePointsForResult(result, item, scoringConfig);
@@ -219,12 +355,6 @@ export function computeLeaderboard(db: DB, includeInactive: boolean = false): Zo
     overall: scoreMap[zone.id]?.overall ?? { first: 0, second: 0, third: 0 },
   }));
 
-  // Tie-breaking:
-  // 1. Total Points desc
-  // 2. 1st Place counts desc
-  // 3. 2nd Place counts desc
-  // 4. 3rd Place counts desc
-  // 5. Zone order asc
   entries.sort((a, b) => {
     if (b.totalPoints !== a.totalPoints) {
       return b.totalPoints - a.totalPoints;
@@ -252,12 +382,10 @@ export function getCategoryMatrix(categoryId: string, db: DB): CategoryMatrix | 
   const category = db.categories.find((c) => c.id === categoryId);
   if (!category) return null;
 
-  // Items sorted by display order
   const items = db.items
     .filter((i) => i.categoryId === categoryId)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-  // Only active zones sorted by display order
   const zones = db.zones
     .filter((z) => z.active !== false)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
