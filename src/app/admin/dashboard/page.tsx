@@ -218,7 +218,7 @@ export default function AdminDashboard() {
   const handleSaveZone = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!zoneModal.zone?.name?.trim()) {
-      showToast('error', 'Zone name is required');
+      showToast('error', 'Madrasa name is required');
       return;
     }
     setIsSaving(true);
@@ -229,9 +229,9 @@ export default function AdminDashboard() {
         body: JSON.stringify(zoneModal.zone),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save zone');
+      if (!res.ok) throw new Error(data.error || 'Failed to save madrasa');
 
-      showToast('success', zoneModal.isEdit ? 'Zone updated!' : 'Zone created!');
+      showToast('success', zoneModal.isEdit ? 'Madrasa updated!' : 'Madrasa created!');
       setZoneModal({ open: false, zone: null, isEdit: false });
       await fetchDB();
     } catch (err: any) {
@@ -285,22 +285,22 @@ export default function AdminDashboard() {
     const resultCount = db.results.filter((r) => r.zoneId === zone.id).length;
     let message = `Are you sure you want to delete "${zone.displayName || zone.name}"?`;
     if (resultCount > 0) {
-      message = `⚠️ WARNING: This zone currently has ${resultCount} competition result(s) recorded. Deleting this zone will PERMANENTLY remove all associated results and recalculate points.`;
+      message = `⚠️ WARNING: This madrasa currently has ${resultCount} competition result(s) recorded. Deleting this madrasa will PERMANENTLY remove all associated results and recalculate points.`;
     }
 
     setDeleteModal({
       open: true,
-      title: 'Delete Zone',
+      title: 'Delete Madrasa',
       message,
-      confirmText: 'Delete Zone & Results',
+      confirmText: 'Delete Madrasa & Results',
       onConfirm: async () => {
         const res = await fetch('/api/admin/zones', {
           method: 'DELETE',
           headers,
           body: JSON.stringify({ id: zone.id }),
         });
-        if (!res.ok) throw new Error('Failed to delete zone');
-        showToast('success', `Zone "${zone.displayName || zone.name}" deleted.`);
+        if (!res.ok) throw new Error('Failed to delete madrasa');
+        showToast('success', `Madrasa "${zone.displayName || zone.name}" deleted.`);
         setDeleteModal({ open: false, title: '', message: '', onConfirm: async () => {} });
         await fetchDB();
       },
@@ -717,7 +717,7 @@ export default function AdminDashboard() {
   // Navigation Items
   const navTabs: { id: TabType; label: string; icon: React.ElementType; count?: number }[] = [
     { id: 'overview', label: 'Dashboard', icon: Trophy },
-    { id: 'zones', label: 'Zones', icon: Layers, count: db?.zones.length },
+    { id: 'zones', label: 'Madrasas', icon: Layers, count: db?.zones.length },
     { id: 'categories', label: 'Categories', icon: Grid, count: db?.categories.length },
     { id: 'items', label: 'Competition Items', icon: Award, count: db?.items.length },
     { id: 'scoring', label: 'Scoring System', icon: Sliders },
@@ -957,7 +957,7 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   {
-                    label: 'Active Zones',
+                    label: 'Active Madrasas',
                     value: activeZones.length,
                     sub: `${db.zones.length} total registered`,
                     color: 'text-crimson',
@@ -1011,7 +1011,7 @@ export default function AdminDashboard() {
                 <div className="lg:col-span-2 bg-white rounded-2xl card-shadow p-5 border border-gray-100">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-oswald font-bold text-lg text-gray-800">
-                      Top 5 Zones in Live Standing
+                      Top 5 Madrasas in Live Standing
                     </h3>
                     <button
                       onClick={() => setActiveTab('results')}
@@ -1089,7 +1089,7 @@ export default function AdminDashboard() {
                         className="w-full flex items-center justify-between p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-xs font-oswald font-bold text-gray-700 transition-colors"
                       >
                         <span className="flex items-center gap-2">
-                          <Plus size={15} className="text-crimson" /> Add New Zone
+                          <Plus size={15} className="text-crimson" /> Add New Madrasa
                         </span>
                         <ChevronRight size={14} className="text-gray-400" />
                       </button>
@@ -1137,28 +1137,28 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="font-oswald font-black text-2xl text-gray-900 tracking-wide">
-                    Zone Management
+                    Madrasa Management
                   </h2>
                   <p className="text-gray-500 text-xs">
-                    Create, reorder, and toggle active status. Inactive zones are hidden from public scoring.
+                    Create, reorder, and toggle active status. Inactive madrasas are hidden from public scoring.
                   </p>
                 </div>
                 <button
                   onClick={() => setZoneModal({ open: true, zone: { active: true, order: db.zones.length + 1 }, isEdit: false })}
                   className="inline-flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white font-oswald font-bold px-4 py-2 rounded-xl text-sm transition-colors shadow-xs"
                 >
-                  <Plus size={16} /> Add Zone
+                  <Plus size={16} /> Add Madrasa
                 </button>
               </div>
 
-              {/* Zones Table */}
+              {/* Madrasas Table */}
               <div className="bg-white rounded-2xl card-shadow overflow-hidden border border-gray-100">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-gray-50/80 border-b border-gray-200 text-gray-500 font-oswald uppercase text-xs">
                       <tr>
                         <th className="py-3 px-3 text-center w-16">Order</th>
-                        <th className="py-3 px-4">Zone Name (Slug)</th>
+                        <th className="py-3 px-4">Madrasa Name (Slug)</th>
                         <th className="py-3 px-4">Display Name</th>
                         <th className="py-3 px-4">Malayalam Name</th>
                         <th className="py-3 px-3 text-center">Active</th>
@@ -1245,14 +1245,14 @@ export default function AdminDashboard() {
                                   <button
                                     onClick={() => setZoneModal({ open: true, zone: { ...zone }, isEdit: true })}
                                     className="p-1.5 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
-                                    title="Edit Zone"
+                                    title="Edit Madrasa"
                                   >
                                     <Edit2 size={16} />
                                   </button>
                                   <button
                                     onClick={() => confirmDeleteZone(zone)}
                                     className="p-1.5 text-gray-500 hover:text-crimson rounded-lg hover:bg-red-50 transition-colors"
-                                    title="Delete Zone"
+                                    title="Delete Madrasa"
                                   >
                                     <Trash2 size={16} />
                                   </button>
@@ -2039,7 +2039,7 @@ export default function AdminDashboard() {
                               }}
                               className="w-full border border-gray-200 bg-white rounded-lg px-2.5 py-1.5 text-xs font-oswald font-semibold focus:outline-none focus:border-crimson"
                             >
-                              <option value="">— Select Winning Zone —</option>
+                              <option value="">— Select Winning Madrasa —</option>
                               {activeZones.map((z) => (
                                 <option key={z.id} value={z.id}>
                                   {z.displayName || z.name} {z.malayalamName ? `(${z.malayalamName})` : ''}
@@ -2061,11 +2061,11 @@ export default function AdminDashboard() {
                         🏷️ Grade Awards (Optional)
                       </h3>
                       <p className="text-gray-400 text-xs">
-                        Assign grades (A, B, etc.) to any participating zone.
+                        Assign grades (A, B, etc.) to any participating madrasa.
                       </p>
                     </div>
                     <span className="text-xs text-gray-400 font-mono">
-                      {activeZones.length} Zones
+                      {activeZones.length} Madrasas
                     </span>
                   </div>
 
@@ -2422,7 +2422,7 @@ export default function AdminDashboard() {
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-fadeInDown">
             <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
               <h3 className="font-oswald font-bold text-lg text-gray-800">
-                {zoneModal.isEdit ? 'Edit Zone' : 'Add New Zone'}
+                {zoneModal.isEdit ? 'Edit Madrasa' : 'Add New Madrasa'}
               </h3>
               <button onClick={() => setZoneModal({ open: false, zone: null, isEdit: false })} className="text-gray-400 hover:text-gray-600">
                 <X size={18} />
@@ -2432,7 +2432,7 @@ export default function AdminDashboard() {
             <form onSubmit={handleSaveZone} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-oswald font-bold uppercase text-gray-600 mb-1">
-                  Zone Slug (Unique identifier) *
+                  Madrasa Slug (Unique identifier) *
                 </label>
                 <input
                   type="text"
@@ -2536,7 +2536,7 @@ export default function AdminDashboard() {
                   disabled={isSaving}
                   className="px-5 py-2 rounded-xl text-xs font-oswald font-bold bg-crimson hover:bg-crimson-dark text-white shadow-xs"
                 >
-                  {zoneModal.isEdit ? 'Update Zone' : 'Create Zone'}
+                  {zoneModal.isEdit ? 'Update Madrasa' : 'Create Madrasa'}
                 </button>
               </div>
             </form>

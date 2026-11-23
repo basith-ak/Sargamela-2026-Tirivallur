@@ -154,7 +154,7 @@ export async function POST(request: NextRequest) {
     if (body.action === 'add') {
       const { itemId, zoneId, position, grade } = body;
       if (!itemId || !zoneId) {
-        return NextResponse.json({ error: 'Item and Zone are required' }, { status: 400 });
+        return NextResponse.json({ error: 'Item and Madrasa are required' }, { status: 400 });
       }
 
       // Remove existing result for this item+zone

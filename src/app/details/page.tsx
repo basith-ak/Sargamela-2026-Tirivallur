@@ -123,12 +123,12 @@ export default function DetailsPage() {
               <table className="results-table w-full text-sm">
                 <thead>
                   <tr>
-                    {/* Zone column header */}
+                    {/* Madrasa column header */}
                     <th
                       className="sticky-col bg-maroon text-white px-4 py-3 text-left font-oswald font-bold text-xs tracking-widest uppercase whitespace-nowrap shadow-sm"
                       style={{ minWidth: '120px' }}
                     >
-                      <span style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>മണ്ഡലം</span>
+                      <span style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>മദ്റസ</span>
                     </th>
 
                     {/* Item column headers - vertical text */}
@@ -227,7 +227,7 @@ export default function DetailsPage() {
                   {matrix.rows.length === 0 && (
                     <tr>
                       <td colSpan={matrix.items.length + (matrix.category.showTotal ? 2 : 1)} className="p-8 text-center text-gray-400">
-                        No active zones found
+                        No active madrasas found
                       </td>
                     </tr>
                   )}

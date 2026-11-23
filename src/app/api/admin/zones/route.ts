@@ -57,31 +57,31 @@ export async function POST(request: NextRequest) {
     // Toggle active
     if (body.action === 'toggle-active') {
       const zone = db.zones.find((z) => z.id === body.id);
-      if (!zone) return NextResponse.json({ error: 'Zone not found' }, { status: 404 });
+      if (!zone) return NextResponse.json({ error: 'Madrasa not found' }, { status: 404 });
       zone.active = !zone.active;
       logAudit(db, 'TOGGLE_ZONE_ACTIVE', `Toggled ${zone.displayName || zone.name} active=${zone.active}`);
       await writeDB(db);
       return NextResponse.json({ ok: true, zone });
     }
 
-    // Add or Edit Zone
+    // Add or Edit Madrasa
     const { id, name, displayName, malayalamName, active, order, color, logo } = body;
     const cleanName = (name || '').trim().toLowerCase();
 
     if (!cleanName) {
-      return NextResponse.json({ error: 'Zone name is required' }, { status: 400 });
+      return NextResponse.json({ error: 'Madrasa name is required' }, { status: 400 });
     }
 
     // Unique name check
     const existing = db.zones.find((z) => z.name.toLowerCase() === cleanName && z.id !== id);
     if (existing) {
-      return NextResponse.json({ error: 'A zone with this name already exists' }, { status: 400 });
+      return NextResponse.json({ error: 'A madrasa with this name already exists' }, { status: 400 });
     }
 
     if (id) {
       // Edit
       const zone = db.zones.find((z) => z.id === id);
-      if (!zone) return NextResponse.json({ error: 'Zone not found' }, { status: 404 });
+      if (!zone) return NextResponse.json({ error: 'Madrasa not found' }, { status: 404 });
 
       zone.name = cleanName;
       zone.displayName = (displayName || name).trim();
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
       if (color !== undefined) zone.color = color;
       if (logo !== undefined) zone.logo = logo;
 
-      logAudit(db, 'EDIT_ZONE', `Updated zone ${zone.displayName}`);
+      logAudit(db, 'EDIT_ZONE', `Updated madrasa ${zone.displayName}`);
       await writeDB(db);
       return NextResponse.json({ ok: true, zone });
     } else {
@@ -109,13 +109,13 @@ export async function POST(request: NextRequest) {
       };
 
       db.zones.push(newZone);
-      logAudit(db, 'ADD_ZONE', `Created zone ${newZone.displayName}`);
+      logAudit(db, 'ADD_ZONE', `Created madrasa ${newZone.displayName}`);
       await writeDB(db);
       return NextResponse.json({ ok: true, zone: newZone });
     }
   } catch (error) {
-    console.error('Zone save error:', error);
-    return NextResponse.json({ error: 'Failed to save zone' }, { status: 500 });
+    console.error('Madrasa save error:', error);
+    return NextResponse.json({ error: 'Failed to save madrasa' }, { status: 500 });
   }
 }
 
@@ -131,7 +131,7 @@ export async function DELETE(request: NextRequest) {
 
     const zoneIndex = db.zones.findIndex((z) => z.id === id);
     if (zoneIndex === -1) {
-      return NextResponse.json({ error: 'Zone not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Madrasa not found' }, { status: 404 });
     }
 
     const zoneName = db.zones[zoneIndex].displayName || db.zones[zoneIndex].name;
@@ -141,11 +141,11 @@ export async function DELETE(request: NextRequest) {
     db.zones.splice(zoneIndex, 1);
     db.results = db.results.filter((r) => r.zoneId !== id);
 
-    logAudit(db, 'DELETE_ZONE', `Deleted zone ${zoneName} and ${deletedResultsCount} associated result(s)`);
+    logAudit(db, 'DELETE_ZONE', `Deleted madrasa ${zoneName} and ${deletedResultsCount} associated result(s)`);
     await writeDB(db);
 
     return NextResponse.json({ ok: true, deletedResultsCount });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete zone' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to delete madrasa' }, { status: 500 });
   }
 }

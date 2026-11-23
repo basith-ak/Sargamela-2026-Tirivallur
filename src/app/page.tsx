@@ -121,7 +121,7 @@ export default function HomePage() {
         <section className="px-4 -mt-5 relative z-10">
           <div className="grid grid-cols-3 gap-3">
             {[
-              { icon: Trophy, value: eventInfo.totalZones, label: 'Zone', valueColor: 'text-crimson' },
+              { icon: Trophy, value: eventInfo.totalZones, label: 'Madrasa', valueColor: 'text-crimson' },
               { icon: Grid3X3, value: eventInfo.totalCategories, label: 'Categories', valueColor: 'text-crimson' },
               { icon: Radio, value: eventInfo.status, label: 'Status', valueColor: 'text-gold-dark' },
             ].map(({ icon: Icon, value, label, valueColor }) => (

@@ -118,7 +118,7 @@ export default function DisplayPage() {
             className="text-gold font-black text-xl tracking-widest uppercase mb-4"
             style={{ fontFamily: 'Oswald, sans-serif' }}
           >
-            🏆 Zone Rankings
+            🏆 Madrasa Rankings
           </h2>
 
           <div className="space-y-3">
@@ -217,7 +217,7 @@ export default function DisplayPage() {
                 style={{ background: 'linear-gradient(90deg, #7A6500, #5A4A00)' }}
               >
                 <span className="text-gold font-black text-sm tracking-widest uppercase">
-                  🥇 Top 3 Zones
+                  🥇 Top 3 Madrasas
                 </span>
               </div>
               <div className="p-3 space-y-2">
