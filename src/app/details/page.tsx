@@ -184,28 +184,50 @@ export default function DetailsPage() {
                           columnMaxes[colIdx] !== null &&
                           cell.points === columnMaxes[colIdx];
 
+                        const posSuffix = cell.position === 1 ? 'st' : cell.position === 2 ? 'nd' : cell.position === 3 ? 'rd' : 'th';
+                        const tooltipText = cell.position
+                          ? `${cell.position}${posSuffix} Place${cell.grade ? ` (Grade ${cell.grade})` : ''} — ${cell.points} pts`
+                          : cell.grade
+                          ? `Grade ${cell.grade} — ${cell.points} pts`
+                          : cell.points !== null
+                          ? `${cell.points} pts`
+                          : undefined;
+
                         return (
                           <td
                             key={colIdx}
-                            className={`text-center px-2 py-3 transition-colors ${
+                            title={tooltipText}
+                            className={`text-center px-2 py-2.5 transition-colors ${
                               isTopScore ? 'bg-green-600 text-white font-bold' : 'text-gray-700'
                             }`}
                           >
                             {cell.points !== null ? (
-                              <div className="flex flex-col items-center justify-center">
-                                <span className={`font-mono-num font-semibold text-sm ${isTopScore ? 'text-white' : 'text-crimson'}`}>
-                                  {cell.points}
-                                  {cell.position && (
-                                    <sup className={`text-[9px] ml-0.5 ${isTopScore ? 'text-white/90' : 'text-gray-400'}`}>
-                                      {cell.position === 1 ? 'st' : cell.position === 2 ? 'nd' : cell.position === 3 ? 'rd' : `${cell.position}th`}
+                              <div className="flex flex-col items-center justify-center leading-tight">
+                                {/* Position with proper ordinal suffix */}
+                                {cell.position ? (
+                                  <span className={`font-mono-num font-bold text-sm ${isTopScore ? 'text-white' : 'text-crimson'}`}>
+                                    {cell.position}
+                                    <sup className={`text-[9px] font-semibold ml-0.5 ${isTopScore ? 'text-white/90' : 'text-crimson'}`}>
+                                      {posSuffix}
                                     </sup>
-                                  )}
-                                </span>
-                                {cell.grade && (
-                                  <span className={`text-[10px] font-bold px-1 rounded ${isTopScore ? 'bg-white/20 text-white' : 'text-blue-600'}`}>
+                                  </span>
+                                ) : cell.grade ? (
+                                  <span className={`font-mono-num font-bold text-sm ${isTopScore ? 'text-white' : 'text-blue-600'}`}>
+                                    {cell.grade}
+                                  </span>
+                                ) : null}
+
+                                {/* Optional grade badge if both position and grade are present */}
+                                {cell.position && cell.grade && (
+                                  <span className={`text-[9px] font-bold px-1 rounded mt-0.5 ${isTopScore ? 'bg-white/20 text-white' : 'text-blue-600'}`}>
                                     {cell.grade}
                                   </span>
                                 )}
+
+                                {/* Points display */}
+                                <span className={`text-[9px] font-mono leading-none mt-0.5 ${isTopScore ? 'text-white/80' : 'text-gray-400'}`}>
+                                  {cell.points}{cell.points === 1 ? 'pt' : 'pts'}
+                                </span>
                               </div>
                             ) : (
                               <span className="text-gray-300 font-mono-num">–</span>
@@ -242,7 +264,11 @@ export default function DetailsPage() {
                 <span>Top score in column</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-crimson font-mono-num font-bold">5</span>
+                <span className="text-crimson font-mono-num font-bold">1<sup className="text-[9px]">st</sup></span>
+                <span>Position</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-400 font-mono text-[10px]">10pts</span>
                 <span>Points earned</span>
               </div>
               <div className="flex items-center gap-1.5">
