@@ -4,7 +4,7 @@
     "edition": "2026-27",
     "organizer": "MSM Kozhikode South",
     "status": "Live",
-    "totalZones": 12,
+    "totalZones": 7,
     "totalCategories": 5,
     "contactEmail": "msm.kozhikodesouth@gmail.com",
     "contactPhone": "+91 9876543210",
@@ -79,46 +79,6 @@
       "displayName": "Feroke",
       "malayalamName": "ഫറോക്ക്",
       "order": 7,
-      "active": true
-    },
-    {
-      "id": "z08",
-      "name": "kallayi",
-      "displayName": "Kallayi",
-      "malayalamName": "കല്ലായി",
-      "order": 8,
-      "active": true
-    },
-    {
-      "id": "z09",
-      "name": "mankavu",
-      "displayName": "Mankavu",
-      "malayalamName": "മൺകാവ്",
-      "order": 9,
-      "active": true
-    },
-    {
-      "id": "z10",
-      "name": "chunkam",
-      "displayName": "Chunkam",
-      "malayalamName": "ചുങ്കം",
-      "order": 10,
-      "active": true
-    },
-    {
-      "id": "z11",
-      "name": "thiruthiyad",
-      "displayName": "Thiruthiyad",
-      "malayalamName": "തിരുത്തിയാട്",
-      "order": 11,
-      "active": true
-    },
-    {
-      "id": "z12",
-      "name": "valiyangadi",
-      "displayName": "Valiyangadi",
-      "malayalamName": "വലിയങ്ങാടി",
-      "order": 12,
       "active": true
     }
   ],
@@ -497,13 +457,6 @@
       "itemId": "i07",
       "zoneId": "z01",
       "position": 2,
-      "grade": null
-    },
-    {
-      "id": "r_1795372304021_aopv",
-      "itemId": "i07",
-      "zoneId": "z11",
-      "position": 3,
       "grade": null
     },
     {

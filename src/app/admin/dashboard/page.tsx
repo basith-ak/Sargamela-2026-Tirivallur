@@ -12,6 +12,7 @@ import {
   FileSpreadsheet, Copy, Edit2, Search, Filter,
   ArrowUp, ArrowDown, RefreshCw, Sliders, Eye,
   Users, User, Award, Medal, ExternalLink, FileText, Check,
+  Download, Upload, Database,
 } from 'lucide-react';
 import {
   DB, Zone, Category, Item, Result, News,
@@ -41,6 +42,9 @@ export default function AdminDashboard() {
   }>({ open: false, title: '', message: '', onConfirm: async () => {} });
 
   const [scoringConfirmModal, setScoringConfirmModal] = useState(false);
+  const [storageInfo, setStorageInfo] = useState<{ mode: string; persistent: boolean }>({ mode: 'local', persistent: true });
+  const [storageModalOpen, setStorageModalOpen] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
 
   // Zone modal
   const [zoneModal, setZoneModal] = useState<{
@@ -138,6 +142,10 @@ export default function AdminDashboard() {
         setScoringForm(JSON.parse(JSON.stringify(currentDB.scoringConfig)));
       }
 
+      if (data.storageInfo) {
+        setStorageInfo(data.storageInfo);
+      }
+
       if (currentDB.eventInfo) {
         setSettingsForm({
           name: currentDB.eventInfo.name || 'Sargamela 2026-27',
@@ -156,6 +164,56 @@ export default function AdminDashboard() {
       setLoading(false);
     }
   }, [showToast]);
+
+  const handleDownloadBackup = async () => {
+    try {
+      const res = await fetch('/api/admin/backup', { headers });
+      if (!res.ok) throw new Error('Failed to download backup');
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sargamela-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      showToast('success', 'Backup JSON downloaded successfully!');
+    } catch (err: any) {
+      showToast('error', err.message);
+    }
+  };
+
+  const handleRestoreBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsRestoring(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed.zones || !parsed.categories) {
+        showToast('error', 'Invalid backup file format');
+        return;
+      }
+      if (!confirm(`Are you sure you want to restore this backup? It contains ${parsed.zones.length} madrasas and ${parsed.results?.length || 0} results. Current data will be replaced.`)) {
+        return;
+      }
+      const res = await fetch('/api/admin/backup', {
+        method: 'POST',
+        headers,
+        body: text,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to restore backup');
+      showToast('success', 'Database restored successfully!');
+      await fetchDB();
+    } catch (err: any) {
+      showToast('error', err.message || 'Failed to restore backup');
+    } finally {
+      setIsRestoring(false);
+      e.target.value = '';
+    }
+  };
 
   useEffect(() => {
     if (token) fetchDB();
@@ -791,6 +849,26 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-3">
+            {storageInfo.mode === 'ephemeral' ? (
+              <button
+                onClick={() => setStorageModalOpen(true)}
+                className="flex items-center gap-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors border border-amber-400/30"
+                title="Ephemeral serverless storage - click to see how to enable permanent persistence"
+              >
+                <AlertTriangle size={13} className="text-amber-400" />
+                <span className="hidden md:inline">Storage: Ephemeral</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => setStorageModalOpen(true)}
+                className="flex items-center gap-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors border border-emerald-400/30"
+                title="Cloud storage connected and persistent"
+              >
+                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
+                <span className="hidden md:inline">Cloud Synced ({storageInfo.mode})</span>
+              </button>
+            )}
+
             <button
               onClick={fetchDB}
               className="hidden sm:flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-2.5 py-1.5 rounded-lg transition-colors"
@@ -952,6 +1030,32 @@ export default function AdminDashboard() {
                   ))}
                 </div>
               </div>
+
+              {/* Cloud Persistence Advisory Banner */}
+              {storageInfo.mode === 'ephemeral' && (
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-900">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
+                    <div>
+                      <p className="font-oswald font-bold text-sm tracking-wide">
+                        Important: Permanent Cloud Storage Not Connected
+                      </p>
+                      <p className="text-xs text-amber-700 mt-0.5">
+                        Your changes are saved in temporary serverless storage. If the server goes idle, changes can reset to defaults. Connect free <strong>Vercel Blob</strong> in your Vercel project to keep all changes permanently.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setStorageModalOpen(true)}
+                      className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-oswald font-bold px-3 py-1.5 rounded-xl transition-colors shadow-xs"
+                    >
+                      Setup Guide (1 Min) →
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Stat Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2377,6 +2481,96 @@ export default function AdminDashboard() {
                 </div>
               </form>
 
+              {/* Database Persistence & Backup */}
+              <div className="bg-white rounded-2xl card-shadow p-5 border border-gray-100 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                  <div>
+                    <h3 className="font-oswald font-bold text-gray-800 text-base flex items-center gap-2">
+                      <Database size={18} className="text-crimson" />
+                      Database Storage & Backup
+                    </h3>
+                    <p className="text-gray-400 text-xs">
+                      Manage database persistence, export backups, or restore previous versions.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-500 font-medium">Status:</span>
+                    {storageInfo.persistent ? (
+                      <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <span className="w-2 h-2 bg-emerald-500 rounded-full" />
+                        Persistent ({storageInfo.mode})
+                      </span>
+                    ) : (
+                      <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <span className="w-2 h-2 bg-amber-500 rounded-full animate-ping" />
+                        Ephemeral Serverless
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Backup Card */}
+                  <div className="border border-gray-100 rounded-xl p-4 bg-gray-50 flex flex-col justify-between">
+                    <div>
+                      <h4 className="font-oswald font-bold text-sm text-gray-800 flex items-center gap-2 mb-1">
+                        <Download size={16} className="text-crimson" />
+                        Download Full Database Backup
+                      </h4>
+                      <p className="text-xs text-gray-500">
+                        Exports all current madrasas, items, categories, scoring rules, and results as a JSON file.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDownloadBackup}
+                      className="mt-4 inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 font-oswald font-bold px-4 py-2 rounded-xl text-xs transition-colors shadow-xs"
+                    >
+                      <Download size={14} /> Download Backup (.json)
+                    </button>
+                  </div>
+
+                  {/* Restore Card */}
+                  <div className="border border-gray-100 rounded-xl p-4 bg-gray-50 flex flex-col justify-between">
+                    <div>
+                      <h4 className="font-oswald font-bold text-sm text-gray-800 flex items-center gap-2 mb-1">
+                        <Upload size={16} className="text-blue-600" />
+                        Restore Database from Backup
+                      </h4>
+                      <p className="text-xs text-gray-500">
+                        Upload a previously downloaded JSON backup to restore all data immediately.
+                      </p>
+                    </div>
+                    <label className="mt-4 inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 font-oswald font-bold px-4 py-2 rounded-xl text-xs transition-colors shadow-xs cursor-pointer">
+                      <Upload size={14} /> {isRestoring ? 'Restoring...' : 'Upload & Restore (.json)'}
+                      <input
+                        type="file"
+                        accept=".json"
+                        disabled={isRestoring}
+                        onChange={handleRestoreBackup}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {storageInfo.mode === 'ephemeral' && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                    <AlertTriangle size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <span className="font-bold">Permanent Cloud Storage not configured yet:</span> Serverless functions reset memory when idle. To make all edits, additions, and deletions stay saved forever on Vercel without downloading backups, connect <strong>Vercel Blob</strong> in your Vercel Dashboard (takes 1 minute).
+                      <button
+                        type="button"
+                        onClick={() => setStorageModalOpen(true)}
+                        className="ml-2 font-bold underline hover:text-amber-950"
+                      >
+                        View Setup Instructions →
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Audit Log Table */}
               <div className="bg-white rounded-2xl card-shadow overflow-hidden border border-gray-100">
                 <div className="p-4 border-b border-gray-100 flex items-center justify-between">
@@ -3011,7 +3205,7 @@ export default function AdminDashboard() {
 
             <div className="p-5 space-y-3">
               <p className="text-gray-700 text-sm leading-relaxed">
-                This will save the new scoring rules and <strong>recalculate points and rankings for all existing results</strong> across all 12 zones immediately.
+                This will save the new scoring rules and <strong>recalculate points and rankings for all existing results</strong> across all madrasas immediately.
               </p>
               <p className="text-xs text-gray-500">
                 Are you sure you want to apply these new points?
@@ -3032,6 +3226,85 @@ export default function AdminDashboard() {
                   className="px-5 py-2 rounded-xl text-xs font-oswald font-bold bg-crimson hover:bg-crimson-dark text-white shadow-xs"
                 >
                   Confirm & Recalculate
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. Storage Setup Instructions Modal */}
+      {storageModalOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden animate-fadeInDown">
+            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+              <div className="flex items-center gap-2">
+                <Database className="text-crimson" size={20} />
+                <h3 className="font-oswald font-bold text-lg text-gray-900">
+                  Enable Permanent Cloud Storage
+                </h3>
+              </div>
+              <button
+                onClick={() => setStorageModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 text-sm text-gray-700">
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-xs leading-relaxed">
+                <strong>Why did deleted data reappear?</strong> Vercel uses serverless functions. When your site goes idle, the temporary server shuts down. When you visit again, a new server starts up with the original template data unless a persistent cloud database is connected.
+              </div>
+
+              <h4 className="font-oswald font-bold text-sm text-gray-900 uppercase tracking-wide">
+                1-Minute Setup in Vercel Dashboard (100% Free):
+              </h4>
+
+              <ol className="space-y-3 pl-1">
+                <li className="flex items-start gap-3">
+                  <span className="w-6 h-6 rounded-full bg-crimson text-white font-oswald font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    1
+                  </span>
+                  <div>
+                    <p className="font-semibold text-gray-800">Open your Vercel Dashboard</p>
+                    <p className="text-xs text-gray-500">Go to <a href="https://vercel.com/dashboard" target="_blank" rel="noreferrer" className="text-crimson underline font-medium">vercel.com/dashboard</a> and open project <strong>sargamela-2026</strong>.</p>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3">
+                  <span className="w-6 h-6 rounded-full bg-crimson text-white font-oswald font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    2
+                  </span>
+                  <div>
+                    <p className="font-semibold text-gray-800">Go to Storage Tab &amp; Create Blob</p>
+                    <p className="text-xs text-gray-500">Click <strong>Storage</strong> in the top menu &rarr; Click <strong>Create Database</strong> &rarr; Select <strong>Blob</strong> &rarr; Click <strong>Continue</strong>.</p>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3">
+                  <span className="w-6 h-6 rounded-full bg-crimson text-white font-oswald font-bold text-xs flex items-center justify-center flex-shrink-0">
+                    3
+                  </span>
+                  <div>
+                    <p className="font-semibold text-gray-800">Connect to Project</p>
+                    <p className="text-xs text-gray-500">Click <strong>Connect to Project</strong> and select <code>sargamela-2026</code>. Vercel automatically creates <code>BLOB_READ_WRITE_TOKEN</code>.</p>
+                  </div>
+                </li>
+              </ol>
+
+              <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-900 text-xs">
+                ✓ Once connected, our app automatically detects Vercel Blob. All future changes, deletions, and live scores will stay saved permanently in the cloud forever!
+              </div>
+
+              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                <span className="text-xs text-gray-400">Alternative: Use Backup JSON anytime</span>
+                <button
+                  type="button"
+                  onClick={() => setStorageModalOpen(false)}
+                  className="bg-gray-800 hover:bg-black text-white font-oswald font-bold px-5 py-2 rounded-xl text-xs transition-colors"
+                >
+                  Close
                 </button>
               </div>
             </div>

@@ -16,6 +16,10 @@ import { DEFAULT_SCORING_CONFIG } from '@/lib/constants';
 
 const isVercel = Boolean(process.env.VERCEL);
 const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const hasKv = Boolean(kvUrl && kvToken);
+
 const BLOB_DB_KEY = 'db.json';
 
 // In-memory cache
@@ -26,6 +30,13 @@ const CACHE_TTL_MS = 1500;
 // Local / tmp file paths
 const LOCAL_DB_PATH = path.join(process.cwd(), 'src', 'lib', 'db.json');
 const TMP_DB_PATH = path.join(os.tmpdir(), 'sargamela_db.json');
+
+export function getStorageInfo(): { mode: 'blob' | 'kv' | 'ephemeral' | 'local'; persistent: boolean } {
+  if (!isVercel) return { mode: 'local', persistent: true };
+  if (hasBlobToken) return { mode: 'blob', persistent: true };
+  if (hasKv) return { mode: 'kv', persistent: true };
+  return { mode: 'ephemeral', persistent: false };
+}
 
 function ensureMigration(db: any): DB {
   let changed = false;
@@ -97,7 +108,7 @@ function getDefaultDB(): DB {
       edition: '2026-27',
       organizer: 'MSM Kozhikode South',
       status: 'Upcoming',
-      totalZones: 12,
+      totalZones: 7,
       totalCategories: 5,
       contactEmail: 'msm.kozhikodesouth@gmail.com',
       contactPhone: '+91 9876543210',
@@ -129,16 +140,17 @@ function readBundledSeed(): DB {
 }
 
 // ---------------------------------------------------------------------------
-// Vercel Blob helpers (used when BLOB_READ_WRITE_TOKEN is set)
+// 1. Vercel Blob helpers
 // ---------------------------------------------------------------------------
 
 async function blobRead(): Promise<DB | null> {
   if (!hasBlobToken) return null;
   try {
     const { list } = await import('@vercel/blob');
-    const { blobs } = await list({ prefix: BLOB_DB_KEY, limit: 1 });
+    const { blobs } = await list({ prefix: BLOB_DB_KEY });
     if (blobs.length === 0) return null;
-    const url = blobs[0].downloadUrl || blobs[0].url;
+    const target = blobs.find((b) => b.pathname === BLOB_DB_KEY) || blobs[0];
+    const url = `${target.downloadUrl || target.url}?t=${Date.now()}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();
@@ -171,6 +183,46 @@ async function blobWrite(data: DB): Promise<boolean> {
 }
 
 // ---------------------------------------------------------------------------
+// 2. Upstash Redis / Vercel KV REST helpers
+// ---------------------------------------------------------------------------
+
+async function kvRead(): Promise<DB | null> {
+  if (!hasKv) return null;
+  try {
+    const res = await fetch(`${kvUrl}/get/sargamela_db`, {
+      headers: { Authorization: `Bearer ${kvToken}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json.result) return null;
+    return typeof json.result === 'string' ? JSON.parse(json.result) : json.result;
+  } catch (e) {
+    console.warn('KV read skipped/failed:', e);
+    return null;
+  }
+}
+
+async function kvWrite(data: DB): Promise<boolean> {
+  if (!hasKv) return false;
+  try {
+    const body = JSON.stringify(data);
+    const res = await fetch(`${kvUrl}/set/sargamela_db`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${kvToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([body]),
+    });
+    return res.ok;
+  } catch (e) {
+    console.warn('KV write failed:', e);
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Public API: readDB / writeDB
 // ---------------------------------------------------------------------------
 
@@ -188,7 +240,12 @@ export async function readDB(): Promise<DB> {
       dbData = await blobRead();
     }
 
-    // 2. If no blob data, try /tmp file
+    // 2. Try Upstash / Vercel KV if configured
+    if (!dbData && hasKv) {
+      dbData = await kvRead();
+    }
+
+    // 3. If no remote cloud data, try /tmp file
     if (!dbData) {
       try {
         if (fs.existsSync(TMP_DB_PATH)) {
@@ -200,10 +257,9 @@ export async function readDB(): Promise<DB> {
       }
     }
 
-    // 3. Fallback to bundled seed db.json
+    // 4. Fallback to bundled seed db.json
     if (!dbData) {
       dbData = readBundledSeed();
-      // Write to /tmp so future requests on this container find it
       try {
         fs.writeFileSync(TMP_DB_PATH, JSON.stringify(dbData, null, 2), 'utf-8');
       } catch (e) {
@@ -243,10 +299,17 @@ export async function writeDB(data: DB): Promise<void> {
       console.warn('Failed writing to /tmp/sargamela_db.json:', err);
     }
 
-    // If Blob storage configured, also save to Blob asynchronously
+    // If Blob storage configured, also save to Blob
     if (hasBlobToken) {
       await blobWrite(migrated).catch((err) => {
-        console.warn('Blob background sync failed:', err);
+        console.warn('Blob sync failed:', err);
+      });
+    }
+
+    // If KV configured, also save to KV
+    if (hasKv) {
+      await kvWrite(migrated).catch((err) => {
+        console.warn('KV sync failed:', err);
       });
     }
   } else {
