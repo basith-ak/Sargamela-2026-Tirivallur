@@ -5,9 +5,11 @@ import { NO_CACHE_HEADERS } from '@/lib/constants';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const db = await readDB();
+    const { searchParams } = new URL(request.url);
+    const forceFresh = searchParams.get('fresh') === '1';
+    const db = await readDB(forceFresh);
     const activeZones = db.zones.filter((z) => z.active !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const sortedCategories = [...db.categories].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const leaderboard = computeLeaderboard(db, false);

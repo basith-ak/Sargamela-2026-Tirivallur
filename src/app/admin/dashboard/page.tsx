@@ -132,7 +132,7 @@ export default function AdminDashboard() {
   // Fetch full DB
   const fetchDB = useCallback(async () => {
     try {
-      const res = await fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/data?fresh=1&t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to fetch data');
       const data = await res.json();
       const currentDB: DB = data.db || data;

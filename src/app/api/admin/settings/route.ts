@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     if (body.status && ['Upcoming', 'Live', 'Completed'].includes(body.status)) {
       db.eventInfo.status = body.status;
@@ -49,8 +49,11 @@ export async function POST(request: NextRequest) {
     logAudit(db, 'UPDATE_SETTINGS', `Updated event configuration. Status: ${db.eventInfo.status}`);
     await writeDB(db);
 
-    return NextResponse.json({ ok: true, eventInfo: db.eventInfo });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to save settings' }, { status: 500 });
+    return NextResponse.json({ ok: true, eventInfo: db.eventInfo }, { headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to save settings' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

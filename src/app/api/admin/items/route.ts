@@ -10,7 +10,7 @@ export const revalidate = 0;
 // GET /api/admin/items
 export async function GET(request: NextRequest) {
   try {
-    const db = await readDB();
+    const db = await readDB(true);
     const { searchParams } = new URL(request.url);
     const categoryId = searchParams.get('categoryId');
     const type = searchParams.get('type');
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     // Duplicate Item
     if (body.action === 'duplicate') {
@@ -191,10 +191,13 @@ export async function POST(request: NextRequest) {
       db.items.push(newItem);
       logAudit(db, 'ADD_ITEM', `Created item ${newItem.name}`);
       await writeDB(db);
-      return NextResponse.json({ ok: true, item: newItem });
+      return NextResponse.json({ ok: true, item: newItem }, { headers: NO_CACHE_HEADERS });
     }
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to save item' }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to save item' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }
 
@@ -206,7 +209,7 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const { id } = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     const itemIndex = db.items.findIndex((i) => i.id === id);
     if (itemIndex === -1) {
@@ -222,8 +225,11 @@ export async function DELETE(request: NextRequest) {
     logAudit(db, 'DELETE_ITEM', `Deleted item ${itemName} and ${deletedResultsCount} associated result(s)`);
     await writeDB(db);
 
-    return NextResponse.json({ ok: true, deletedResultsCount });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete item' }, { status: 500 });
+    return NextResponse.json({ ok: true, deletedResultsCount }, { headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to delete item' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

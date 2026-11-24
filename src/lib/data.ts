@@ -159,71 +159,95 @@ function readBundledSeed(): DB {
 // 1. Vercel Blob helpers (supports both 'private' and 'public' Blob stores)
 // ---------------------------------------------------------------------------
 
+function syncTmpCache(data: DB) {
+  try {
+    fs.writeFileSync(TMP_DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+  } catch {}
+}
+
+function isValidDB(parsed: any): parsed is DB {
+  return Boolean(parsed && typeof parsed === 'object' && Array.isArray(parsed.categories));
+}
+
 async function blobRead(): Promise<DB | null> {
   const token = getBlobToken();
   if (!token) return null;
   try {
     const { get, list } = await import('@vercel/blob');
 
-    // 1. List blobs matching our key
+    // 1. Fast path: read deterministic pathname directly (uses Simple Operation, avoids list() quota)
+    try {
+      const getRes = await get(BLOB_DB_KEY, { access: 'private', token, useCache: false });
+      if (getRes && getRes.statusCode === 200 && getRes.stream) {
+        const text = await new Response(getRes.stream).text();
+        const parsed = JSON.parse(text);
+        if (isValidDB(parsed)) {
+          syncTmpCache(parsed);
+          return parsed;
+        }
+      }
+    } catch {
+      // try public or list fallback
+    }
+
+    // 2. Fast path fallback: public access
+    try {
+      const getPubRes = await get(BLOB_DB_KEY, { access: 'public', token, useCache: false });
+      if (getPubRes && getPubRes.statusCode === 200 && getPubRes.stream) {
+        const text = await new Response(getPubRes.stream).text();
+        const parsed = JSON.parse(text);
+        if (isValidDB(parsed)) {
+          syncTmpCache(parsed);
+          return parsed;
+        }
+      }
+    } catch {
+      // try list fallback
+    }
+
+    // 3. Fallback: list blobs matching our key (handles non-standard URLs)
     const { blobs } = await list({ prefix: BLOB_DB_KEY, token }).catch(() => ({ blobs: [] }));
     if (!blobs || blobs.length === 0) {
       return null;
     }
 
-    // Sort by uploadedAt desc to get the most recent upload
     const sorted = [...blobs].sort(
       (a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
     );
     const target = sorted[0];
 
-    // 2. Try get() with private access
     try {
-      const getRes = await get(target.url, { access: 'private', token, useCache: false });
-      if (getRes && getRes.statusCode === 200 && getRes.stream) {
-        const text = await new Response(getRes.stream).text();
-        const parsed = JSON.parse(text) as DB;
-        if (parsed && Array.isArray(parsed.categories)) {
-          // Sync to /tmp as local container cache
-          try {
-            fs.writeFileSync(TMP_DB_PATH, JSON.stringify(parsed, null, 2), 'utf-8');
-          } catch {}
+      const resPriv = await get(target.url, { access: 'private', token, useCache: false });
+      if (resPriv && resPriv.statusCode === 200 && resPriv.stream) {
+        const parsed = JSON.parse(await new Response(resPriv.stream).text());
+        if (isValidDB(parsed)) {
+          syncTmpCache(parsed);
           return parsed;
         }
       }
-    } catch {
-      // try fallback below
-    }
+    } catch {}
 
-    // 3. Try get() with public access
     try {
-      const getPubRes = await get(target.url, { access: 'public', token, useCache: false });
-      if (getPubRes && getPubRes.statusCode === 200 && getPubRes.stream) {
-        const text = await new Response(getPubRes.stream).text();
-        const parsed = JSON.parse(text) as DB;
-        if (parsed && Array.isArray(parsed.categories)) {
-          try {
-            fs.writeFileSync(TMP_DB_PATH, JSON.stringify(parsed, null, 2), 'utf-8');
-          } catch {}
+      const resPub = await get(target.url, { access: 'public', token, useCache: false });
+      if (resPub && resPub.statusCode === 200 && resPub.stream) {
+        const parsed = JSON.parse(await new Response(resPub.stream).text());
+        if (isValidDB(parsed)) {
+          syncTmpCache(parsed);
           return parsed;
         }
       }
-    } catch {
-      // try fallback below
-    }
+    } catch {}
 
-    // 4. Fallback: direct HTTP fetch to downloadUrl / url with token auth
+    // 4. Last fallback: direct HTTP fetch with token auth
     const fetchUrl = `${target.downloadUrl || target.url}?t=${Date.now()}`;
     const res = await fetch(fetchUrl, {
       cache: 'no-store',
       headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
-      const parsed = (await res.json()) as DB;
-      if (parsed && Array.isArray(parsed.categories)) {
-        try {
-          fs.writeFileSync(TMP_DB_PATH, JSON.stringify(parsed, null, 2), 'utf-8');
-        } catch {}
+      const parsed = await res.json();
+      if (isValidDB(parsed)) {
+        syncTmpCache(parsed);
         return parsed;
       }
     }
@@ -235,49 +259,44 @@ async function blobRead(): Promise<DB | null> {
   }
 }
 
-async function blobWrite(data: DB): Promise<boolean> {
+async function blobWrite(data: DB): Promise<{ ok: boolean; error?: string }> {
   const token = getBlobToken();
-  if (!token) return false;
+  if (!token) return { ok: false, error: 'Missing BLOB_READ_WRITE_TOKEN' };
   try {
-    const { put, list, del } = await import('@vercel/blob');
+    const { put } = await import('@vercel/blob');
     const body = JSON.stringify(data, null, 2);
 
-    let putResult: any = null;
-    // Try 'private' first (user's store has the 'Private' badge)
     try {
-      putResult = await put(BLOB_DB_KEY, body, {
+      await put(BLOB_DB_KEY, body, {
         access: 'private',
         contentType: 'application/json',
         addRandomSuffix: false,
+        allowOverwrite: true,
         token,
       });
-    } catch {
-      // Fallback to public put if blob store is public
-      putResult = await put(BLOB_DB_KEY, body, {
-        access: 'public',
-        contentType: 'application/json',
-        addRandomSuffix: false,
-        token,
-      });
-    }
-
-    if (!putResult) return false;
-
-    // Prune older revisions with the same prefix to avoid bloat, keeping the newest one
-    try {
-      const { blobs } = await list({ prefix: BLOB_DB_KEY, token });
-      const older = blobs.filter((b) => b.url !== putResult.url);
-      for (const b of older) {
-        await del(b.url, { token }).catch(() => {});
+      return { ok: true };
+    } catch (privErr: any) {
+      const msg = privErr?.message || String(privErr);
+      // Only fallback to 'public' if the store specifically rejects 'private' access
+      if (
+        msg.toLowerCase().includes('public store') ||
+        msg.toLowerCase().includes('cannot use private access')
+      ) {
+        await put(BLOB_DB_KEY, body, {
+          access: 'public',
+          contentType: 'application/json',
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          token,
+        });
+        return { ok: true };
       }
-    } catch {
-      // non-fatal
+      throw privErr;
     }
-
-    return true;
-  } catch (e) {
-    console.warn('Vercel Blob write failed:', e);
-    return false;
+  } catch (e: any) {
+    const errorMsg = e?.message || String(e);
+    console.warn('Vercel Blob write failed:', errorMsg);
+    return { ok: false, error: errorMsg };
   }
 }
 
@@ -327,9 +346,9 @@ async function kvWrite(data: DB): Promise<boolean> {
 // Public API: readDB / writeDB / syncToCloud
 // ---------------------------------------------------------------------------
 
-export async function readDB(): Promise<DB> {
+export async function readDB(forceFresh: boolean = false): Promise<DB> {
   const now = Date.now();
-  if (memoryCache && now - memoryCacheTimestamp < CACHE_TTL_MS) {
+  if (!forceFresh && memoryCache && now - memoryCacheTimestamp < CACHE_TTL_MS) {
     return memoryCache;
   }
 
@@ -362,11 +381,7 @@ export async function readDB(): Promise<DB> {
     // CRITICAL: A read path must NEVER overwrite remote persistent storage with seed data!
     if (!dbData) {
       dbData = readBundledSeed();
-      try {
-        fs.writeFileSync(TMP_DB_PATH, JSON.stringify(dbData, null, 2), 'utf-8');
-      } catch (e) {
-        console.warn('Could not write seed to /tmp:', e);
-      }
+      syncTmpCache(dbData);
     }
   } else {
     // Local environment
@@ -389,14 +404,18 @@ export async function readDB(): Promise<DB> {
 }
 
 export async function syncToCloud(): Promise<{ ok: boolean; mode: string; message: string }> {
-  const current = await readDB();
+  const current = await readDB(true);
   const info = getStorageInfo();
   if (info.mode === 'blob') {
-    const success = await blobWrite(current);
-    if (success) {
+    const res = await blobWrite(current);
+    if (res.ok) {
       return { ok: true, mode: 'blob', message: 'Current data successfully saved to Vercel Blob!' };
     }
-    return { ok: false, mode: 'blob', message: 'Failed to write to Vercel Blob.' };
+    return {
+      ok: false,
+      mode: 'blob',
+      message: `Failed to write to Vercel Blob: ${res.error || 'Unknown error'}`,
+    };
   } else if (info.mode === 'kv') {
     const success = await kvWrite(current);
     if (success) {
@@ -419,24 +438,22 @@ export async function writeDB(data: DB): Promise<void> {
 
   if (isVercel) {
     // Write to /tmp (always writable in AWS Lambda / Vercel serverless)
-    try {
-      fs.writeFileSync(TMP_DB_PATH, JSON.stringify(migrated, null, 2), 'utf-8');
-    } catch (err) {
-      console.warn('Failed writing to /tmp/sargamela_db.json:', err);
-    }
+    syncTmpCache(migrated);
 
-    // If Blob storage configured, also save to Blob
+    // If Blob storage configured, persist to Blob and fail loudly if write fails
     if (hasBlobToken()) {
-      await blobWrite(migrated).catch((err) => {
-        console.warn('Blob sync failed:', err);
-      });
+      const res = await blobWrite(migrated);
+      if (!res.ok) {
+        throw new Error(`Failed to save to Vercel Blob: ${res.error || 'Unknown error'}`);
+      }
     }
 
     // If KV configured, also save to KV
     if (getKvConfig()) {
-      await kvWrite(migrated).catch((err) => {
-        console.warn('KV sync failed:', err);
-      });
+      const kvOk = await kvWrite(migrated);
+      if (!kvOk) {
+        throw new Error('Failed to save to KV storage');
+      }
     }
   } else {
     // Local dev: write to src/lib/db.json

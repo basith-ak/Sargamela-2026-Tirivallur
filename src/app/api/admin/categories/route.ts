@@ -10,7 +10,7 @@ export const revalidate = 0;
 // GET /api/admin/categories
 export async function GET() {
   try {
-    const db = await readDB();
+    const db = await readDB(true);
     const categoriesWithStats = db.categories.map((cat) => {
       const categoryItems = db.items.filter((i) => i.categoryId === cat.id);
       const categoryItemIds = new Set(categoryItems.map((i) => i.id));
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     // Reorder action
     if (body.action === 'reorder') {
@@ -112,10 +112,13 @@ export async function POST(request: NextRequest) {
       db.categories.push(newCategory);
       logAudit(db, 'ADD_CATEGORY', `Created category ${newCategory.name}`);
       await writeDB(db);
-      return NextResponse.json({ ok: true, category: newCategory });
+      return NextResponse.json({ ok: true, category: newCategory }, { headers: NO_CACHE_HEADERS });
     }
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to save category' }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to save category' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }
 
@@ -127,7 +130,7 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const { id } = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     const catIndex = db.categories.findIndex((c) => c.id === id);
     if (catIndex === -1) {
@@ -157,8 +160,11 @@ export async function DELETE(request: NextRequest) {
       ok: true,
       deletedItemsCount: itemsToDelete.length,
       deletedResultsCount,
-    });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete category' }, { status: 500 });
+    }, { headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to delete category' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

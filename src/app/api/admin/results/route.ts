@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const itemId = searchParams.get('itemId');
-    const db = await readDB();
+    const db = await readDB(true);
 
     if (itemId) {
       const results = db.results.filter((r) => r.itemId === itemId);
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     // Clear all results for an item
     if (body.action === 'clear-item-results') {
@@ -178,8 +178,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, result: newResult, leaderboard: computeLeaderboard(db) });
     }
 
-    return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to process result' }, { status: 500 });
+    return NextResponse.json({ error: 'Invalid action' }, { status: 400, headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to process result' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

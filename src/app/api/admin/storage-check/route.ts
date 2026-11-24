@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getStorageInfo } from '@/lib/data';
+import { getStorageInfo, readDB } from '@/lib/data';
 import { isAuthorized } from '@/lib/auth';
 import { NO_CACHE_HEADERS } from '@/lib/constants';
 
@@ -24,9 +24,43 @@ export async function GET(request: NextRequest) {
     KV_REST_API_TOKEN: Boolean(process.env.KV_REST_API_TOKEN),
   };
 
+  let blobDebug: any = null;
+  const token =
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    process.env.VERCEL_BLOB_READ_WRITE_TOKEN ||
+    process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN;
+
+  if (token) {
+    try {
+      const { list, head } = await import('@vercel/blob');
+      const { blobs } = await list({ prefix: 'db.json', token });
+      let headMeta = null;
+      try {
+        headMeta = await head('db.json', { token });
+      } catch (e: any) {
+        headMeta = { error: e?.message || String(e) };
+      }
+      blobDebug = {
+        blobCount: blobs.length,
+        pathnames: blobs.map((b) => ({ pathname: b.pathname, size: b.size, uploadedAt: b.uploadedAt })),
+        headDbJson: headMeta,
+      };
+    } catch (e: any) {
+      blobDebug = { error: e?.message || String(e) };
+    }
+  }
+
+  const currentDb = await readDB(true);
+
   return NextResponse.json({
     storageInfo: info,
     envCheck,
+    blobDebug,
+    activeSummary: {
+      zonesCount: currentDb.zones.length,
+      resultsCount: currentDb.results.length,
+      newsCount: currentDb.news.length,
+    },
     message: info.persistent
       ? '✅ Persistent storage is connected!'
       : '⚠️ No persistent storage detected. Please ensure BLOB_READ_WRITE_TOKEN is set in Vercel Project → Settings → Environment Variables.',

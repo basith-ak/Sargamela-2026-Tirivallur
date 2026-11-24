@@ -45,8 +45,11 @@ export async function POST(request: NextRequest) {
     logAudit(uploaded, 'RESTORE_DATABASE', `Database restored from backup: ${uploaded.zones.length} madrasas, ${uploaded.results.length} results`);
     await writeDB(uploaded);
 
-    return NextResponse.json({ ok: true, message: 'Database restored successfully', db: uploaded });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to restore database' }, { status: 500 });
+    return NextResponse.json({ ok: true, message: 'Database restored successfully', db: uploaded }, { headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to restore database' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

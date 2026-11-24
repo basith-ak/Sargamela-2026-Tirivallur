@@ -10,7 +10,7 @@ export const revalidate = 0;
 // GET /api/admin/scoring
 export async function GET() {
   try {
-    const db = await readDB();
+    const db = await readDB(true);
     return NextResponse.json(db.scoringConfig, { headers: NO_CACHE_HEADERS });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch scoring config' }, { status: 500, headers: NO_CACHE_HEADERS });
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = (await request.json()) as ScoringConfig;
-    const db = await readDB();
+    const db = await readDB(true);
 
     if (!body || !Array.isArray(body.positions) || !Array.isArray(body.grades)) {
       return NextResponse.json({ error: 'Invalid scoring config structure' }, { status: 400 });
@@ -66,8 +66,11 @@ export async function POST(request: NextRequest) {
       ok: true,
       scoringConfig: db.scoringConfig,
       leaderboard: newLeaderboard,
-    });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to save scoring config' }, { status: 500 });
+    }, { headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to save scoring config' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }

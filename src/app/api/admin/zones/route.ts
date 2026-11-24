@@ -10,7 +10,7 @@ export const revalidate = 0;
 // GET /api/admin/zones - list all zones with result count & points
 export async function GET() {
   try {
-    const db = await readDB();
+    const db = await readDB(true);
     const leaderboard = computeLeaderboard(db, true);
     const scoreMap = new Map(leaderboard.map((l) => [l.zone.id, l.totalPoints]));
 
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     // Reorder action
     if (body.action === 'reorder') {
@@ -115,11 +115,14 @@ export async function POST(request: NextRequest) {
       db.zones.push(newZone);
       logAudit(db, 'ADD_ZONE', `Created madrasa ${newZone.displayName}`);
       await writeDB(db);
-      return NextResponse.json({ ok: true, zone: newZone });
+      return NextResponse.json({ ok: true, zone: newZone }, { headers: NO_CACHE_HEADERS });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Madrasa save error:', error);
-    return NextResponse.json({ error: 'Failed to save madrasa' }, { status: 500 });
+    return NextResponse.json(
+      { error: error?.message || 'Failed to save madrasa' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }
 
@@ -131,7 +134,7 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const db = await readDB();
+    const db = await readDB(true);
 
     // Support clearing all madrasas & results at once
     if (body.clearAll === true) {
@@ -164,8 +167,11 @@ export async function DELETE(request: NextRequest) {
     logAudit(db, 'DELETE_ZONE', `Deleted madrasa ${zoneName} and ${deletedResultsCount} associated result(s)`);
     await writeDB(db);
 
-    return NextResponse.json({ ok: true, deletedResultsCount });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to delete madrasa' }, { status: 500 });
+    return NextResponse.json({ ok: true, deletedResultsCount }, { headers: NO_CACHE_HEADERS });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to delete madrasa' },
+      { status: 500, headers: NO_CACHE_HEADERS }
+    );
   }
 }
