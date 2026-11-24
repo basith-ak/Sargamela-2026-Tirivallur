@@ -53,7 +53,7 @@ export function useEventStatus() {
   const [status, setStatus] = useState<'Upcoming' | 'Live' | 'Completed'>('Upcoming');
 
   useEffect(() => {
-    fetch('/api/data')
+    fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => setStatus(d.eventInfo?.status ?? 'Upcoming'))
       .catch(() => {});

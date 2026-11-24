@@ -132,7 +132,7 @@ export default function AdminDashboard() {
   // Fetch full DB
   const fetchDB = useCallback(async () => {
     try {
-      const res = await fetch('/api/data');
+      const res = await fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to fetch data');
       const data = await res.json();
       const currentDB: DB = data.db || data;
@@ -164,6 +164,23 @@ export default function AdminDashboard() {
       setLoading(false);
     }
   }, [showToast]);
+
+  const handleSync = async () => {
+    try {
+      const res = await fetch('/api/admin/sync', { method: 'POST', headers });
+      const data = await res.json();
+      if (data.ok) {
+        showToast('success', data.message || 'Synced with cloud storage!');
+      } else if (data.mode === 'ephemeral') {
+        showToast('info', 'Data refreshed. Connect Vercel Blob store to make persistence permanent across deploys.');
+      } else {
+        showToast('error', data.message || 'Sync failed');
+      }
+    } catch {
+      // fallback
+    }
+    await fetchDB();
+  };
 
   const handleDownloadBackup = async () => {
     try {
@@ -891,9 +908,9 @@ export default function AdminDashboard() {
             )}
 
             <button
-              onClick={fetchDB}
+              onClick={handleSync}
               className="hidden sm:flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-2.5 py-1.5 rounded-lg transition-colors"
-              title="Refresh data from server"
+              title="Sync & persist data to cloud storage"
             >
               <RefreshCw size={13} />
               <span>Sync</span>

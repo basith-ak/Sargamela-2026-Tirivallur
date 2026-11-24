@@ -18,8 +18,8 @@ export default function DetailsPage() {
   const fetchMatrix = useCallback(async (catId?: string) => {
     setLoading(true);
     try {
-      const url = catId ? `/api/details?category=${catId}` : '/api/details';
-      const res = await fetch(url);
+      const url = catId ? `/api/details?category=${catId}&t=${Date.now()}` : `/api/details?t=${Date.now()}`;
+      const res = await fetch(url, { cache: 'no-store' });
       const data = await res.json();
       setMatrix(data.matrix);
       const fetchedCats = data.categories || [];

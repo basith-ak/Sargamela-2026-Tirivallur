@@ -18,14 +18,14 @@ export default function Header({ onRefresh }: HeaderProps) {
   const { countdown, triggerRefresh } = useAutoRefresh(60000, () => {
     onRefresh?.();
     // Refetch status
-    fetch('/api/data')
+    fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' })
       .then(r => r.json())
       .then(d => setStatus(d.eventInfo?.status ?? 'Upcoming'))
       .catch(() => {});
   });
 
   useEffect(() => {
-    fetch('/api/data')
+    fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' })
       .then(r => r.json())
       .then(d => setStatus(d.eventInfo?.status ?? 'Upcoming'))
       .catch(() => {});

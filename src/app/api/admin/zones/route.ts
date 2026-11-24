@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, computeLeaderboard, logAudit } from '@/lib/data';
 import { isAuthorized } from '@/lib/auth';
 import { Zone } from '@/types';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 // GET /api/admin/zones - list all zones with result count & points
 export async function GET() {
@@ -21,9 +25,9 @@ export async function GET() {
 
     zonesWithStats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-    return NextResponse.json(zonesWithStats);
+    return NextResponse.json(zonesWithStats, { headers: NO_CACHE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch zones' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch zones' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 

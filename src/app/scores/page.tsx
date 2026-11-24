@@ -22,7 +22,7 @@ export default function ScoresPage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch('/api/data');
+      const res = await fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
       setLeaderboard(data.leaderboard || []);
       if (data.scoringConfig) {

@@ -36,7 +36,7 @@ export default function NewsPage() {
 
   const fetchNews = useCallback(async () => {
     try {
-      const res = await fetch('/api/news');
+      const res = await fetch(`/api/news?t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
       setNews(data);
     } catch (e) {

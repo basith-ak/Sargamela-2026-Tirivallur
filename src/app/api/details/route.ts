@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, getCategoryMatrix } from '@/lib/data';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -27,9 +28,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       matrix,
       categories: sortedCategories,
+    }, {
+      headers: NO_CACHE_HEADERS,
     });
   } catch (error) {
     console.error('API /api/details error:', error);
-    return NextResponse.json({ error: 'Failed to get details' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to get details' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }

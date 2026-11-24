@@ -21,7 +21,7 @@ export default function HomePage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch('/api/data');
+      const res = await fetch(`/api/data?t=${Date.now()}`, { cache: 'no-store' });
       const json = await res.json();
       setData(json);
     } catch (e) {

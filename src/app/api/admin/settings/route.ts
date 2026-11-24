@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, logAudit } from '@/lib/data';
 import { isAuthorized } from '@/lib/auth';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: NO_CACHE_HEADERS });
   }
 
   try {
@@ -12,9 +16,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       eventInfo: db.eventInfo,
       auditLogs: db.auditLogs || [],
+    }, {
+      headers: NO_CACHE_HEADERS,
     });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch settings' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch settings' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 

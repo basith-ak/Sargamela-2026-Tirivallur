@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readDB, computeLeaderboard, getStorageInfo } from '@/lib/data';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -30,9 +31,11 @@ export async function GET() {
       latestUpdates: db.latestUpdates,
       storageInfo: getStorageInfo(),
       db, // Full DB object for admin module
+    }, {
+      headers: NO_CACHE_HEADERS,
     });
   } catch (error) {
     console.error('API /api/data error:', error);
-    return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to read data' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }

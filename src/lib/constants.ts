@@ -11,3 +11,9 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
     { grade: 'B', color: '#2563eb', groupPoints: 1, individualPoints: 1 },
   ],
 };
+
+export const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};

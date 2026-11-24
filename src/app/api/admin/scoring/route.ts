@@ -2,14 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, computeLeaderboard, logAudit } from '@/lib/data';
 import { isAuthorized } from '@/lib/auth';
 import { ScoringConfig } from '@/types';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 // GET /api/admin/scoring
 export async function GET() {
   try {
     const db = await readDB();
-    return NextResponse.json(db.scoringConfig);
+    return NextResponse.json(db.scoringConfig, { headers: NO_CACHE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch scoring config' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch scoring config' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 

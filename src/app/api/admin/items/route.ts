@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, logAudit } from '@/lib/data';
 import { isAuthorized } from '@/lib/auth';
 import { Item } from '@/types';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 // GET /api/admin/items
 export async function GET(request: NextRequest) {
@@ -30,9 +34,9 @@ export async function GET(request: NextRequest) {
     });
 
     itemsWithStats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    return NextResponse.json(itemsWithStats);
+    return NextResponse.json(itemsWithStats, { headers: NO_CACHE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch items' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch items' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 

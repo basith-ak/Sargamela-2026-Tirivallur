@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, computeLeaderboard, logAudit } from '@/lib/data';
 import { isAuthorized } from '@/lib/auth';
 import { Result, News } from '@/types';
+import { NO_CACHE_HEADERS } from '@/lib/constants';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 // GET /api/admin/results?itemId=...
 export async function GET(request: NextRequest) {
@@ -13,12 +17,12 @@ export async function GET(request: NextRequest) {
     if (itemId) {
       const results = db.results.filter((r) => r.itemId === itemId);
       const item = db.items.find((i) => i.id === itemId);
-      return NextResponse.json({ item, results });
+      return NextResponse.json({ item, results }, { headers: NO_CACHE_HEADERS });
     }
 
-    return NextResponse.json(db.results);
+    return NextResponse.json(db.results, { headers: NO_CACHE_HEADERS });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch results' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch results' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 
