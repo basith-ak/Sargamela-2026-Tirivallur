@@ -121,7 +121,7 @@ function getDefaultDB(): DB {
       contactPhone: '+91 9876543210',
       instagramUrl: 'https://instagram.com/msmkozhikodesouth',
       youtubeUrl: 'https://youtube.com/@msmkozhikodesouth',
-      bannerImage: null,
+      bannerImage: '/hero-banner.jpg',
     },
     scoringConfig: DEFAULT_SCORING_CONFIG,
     zones: [],

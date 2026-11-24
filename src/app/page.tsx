@@ -4,8 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import Header from '@/components/Header';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
-import Logo from '@/components/Logo';
-import EducationEmblem from '@/components/EducationEmblem';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Trophy, Grid3X3, Radio, Megaphone, Rss } from 'lucide-react';
 import { ZoneLeaderboardEntry, News, LatestUpdate, EventInfo } from '@/types';
@@ -63,57 +61,15 @@ export default function HomePage() {
       <NavBar />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-0 pb-8">
-        {/* Hero Section */}
-        <section
-          className="relative overflow-hidden py-10 px-6 text-center"
-          style={{ background: 'linear-gradient(135deg, #1A0202 0%, #3A0505 40%, #0A0A1A 100%)' }}
-        >
-          {/* Subtle radial texture */}
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{ backgroundImage: 'radial-gradient(circle at 50% 50%, #F9D84A 0%, transparent 70%)' }}
-          />
-
-          <div className="relative z-10">
-            {/* Two logos */}
-            <div className="flex justify-center items-center gap-6 mb-5">
-              <Logo size={72} />
-              <EducationEmblem size={72} />
-            </div>
-
-            {/* Malayalam text */}
-            <p
-              className="text-white text-3xl font-bold mb-1"
-              style={{ fontFamily: 'Noto Sans Malayalam, sans-serif', fontWeight: 800 }}
-            >
-              മദ്‌റസ
-            </p>
-            <p
-              className="text-5xl font-bold mb-2"
-              style={{
-                fontFamily: 'Noto Sans Malayalam, sans-serif',
-                fontWeight: 900,
-                color: '#F9D84A',
-                textShadow: '0 2px 20px rgba(249,216,74,0.4)',
-              }}
-            >
-              സർഗ്ഗമേള
-            </p>
-            <p
-              className="text-4xl font-bold mb-4"
-              style={{
-                fontFamily: 'Oswald, sans-serif',
-                color: '#F9D84A',
-                letterSpacing: '0.1em',
-              }}
-            >
-              2026-27
-            </p>
-
-            {/* Gold underline */}
-            <div className="flex justify-center">
-              <div className="h-1 w-20 rounded-full bg-gradient-to-r from-gold to-gold-dark" />
-            </div>
+        {/* Hero Banner Section */}
+        <section className="relative overflow-hidden w-full bg-[#FAF5E6] border-b border-amber-200/60 shadow-xs">
+          <div className="w-full max-w-5xl mx-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={eventInfo.bannerImage || '/hero-banner.jpg'}
+              alt={eventInfo.name || 'മദ്‌റസ സർഗ്ഗമേള 2026-27'}
+              className="w-full h-auto object-contain max-h-[480px] mx-auto block"
+            />
           </div>
         </section>
 
@@ -286,7 +242,7 @@ export default function HomePage() {
               style={{ backgroundImage: 'radial-gradient(ellipse at center, #F9D84A 0%, transparent 70%)' }}
             />
             <div className="relative z-10">
-              {eventInfo.bannerImage ? (
+              {eventInfo.bannerImage && eventInfo.bannerImage !== '/hero-banner.jpg' && eventInfo.bannerImage !== '/banner.jpg' ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={eventInfo.bannerImage}
