@@ -1203,7 +1203,7 @@ export default function AdminDashboard() {
                       Admin Quick Shortcuts
                     </h3>
                     <p className="text-gray-500 text-xs mb-4">
-                      Changes made in any section take immediate effect on the public scoreboard within one 30s auto-refresh cycle.
+                      Changes made in any section take immediate effect on the public scoreboard within one 60s auto-refresh cycle.
                     </p>
 
                     <div className="space-y-2">

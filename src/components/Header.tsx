@@ -15,7 +15,7 @@ export default function Header({ onRefresh }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [status, setStatus] = useState<'Upcoming' | 'Live' | 'Completed'>('Upcoming');
 
-  const { countdown, triggerRefresh } = useAutoRefresh(30000, () => {
+  const { countdown, triggerRefresh } = useAutoRefresh(60000, () => {
     onRefresh?.();
     // Refetch status
     fetch('/api/data')

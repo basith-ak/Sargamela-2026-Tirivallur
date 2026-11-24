@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useAutoRefresh(
-  intervalMs: number = 30000,
+  intervalMs: number = 60000,
   onRefresh?: () => void
 ) {
   const [countdown, setCountdown] = useState(Math.floor(intervalMs / 1000));

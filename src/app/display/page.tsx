@@ -37,8 +37,8 @@ export default function DisplayPage() {
   useEffect(() => {
     fetchData();
 
-    // Auto-refresh every 30s
-    const interval = setInterval(fetchData, 30000);
+    // Auto-refresh every 60s
+    const interval = setInterval(fetchData, 60000);
 
     // Clock tick
     const clock = setInterval(() => {
