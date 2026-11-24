@@ -4,7 +4,7 @@
     "edition": "2026-27",
     "organizer": "MSM Kozhikode South",
     "status": "Live",
-    "totalZones": 7,
+    "totalZones": 0,
     "totalCategories": 5,
     "contactEmail": "msm.kozhikodesouth@gmail.com",
     "contactPhone": "+91 9876543210",
@@ -24,64 +24,7 @@
       "third": 3
     }
   },
-  "zones": [
-    {
-      "id": "z01",
-      "name": "athanikkal",
-      "displayName": "Athanikkal",
-      "malayalamName": "അത്തോളി",
-      "order": 1,
-      "active": true
-    },
-    {
-      "id": "z02",
-      "name": "kadalundi",
-      "displayName": "Kadalundi",
-      "malayalamName": "കടലുണ്ടി",
-      "order": 2,
-      "active": true
-    },
-    {
-      "id": "z03",
-      "name": "anangadi",
-      "displayName": "Anangadi",
-      "malayalamName": "ആനങ്ങാടി",
-      "order": 3,
-      "active": true
-    },
-    {
-      "id": "z04",
-      "name": "beypore",
-      "displayName": "Beypore",
-      "malayalamName": "ബേപ്പൂർ",
-      "order": 4,
-      "active": true
-    },
-    {
-      "id": "z05",
-      "name": "chaliyam",
-      "displayName": "Chaliyam",
-      "malayalamName": "ചാലിയം",
-      "order": 5,
-      "active": true
-    },
-    {
-      "id": "z06",
-      "name": "kunnathpadi",
-      "displayName": "Kunnathpadi",
-      "malayalamName": "കുന്നത്തുപ്പടി",
-      "order": 6,
-      "active": true
-    },
-    {
-      "id": "z07",
-      "name": "feroke",
-      "displayName": "Feroke",
-      "malayalamName": "ഫറോക്ക്",
-      "order": 7,
-      "active": true
-    }
-  ],
+  "zones": [],
   "categories": [
     {
       "id": "c01",
@@ -426,68 +369,7 @@
       "gradeEligible": true
     }
   ],
-  "results": [
-    {
-      "id": "r1795370106327",
-      "itemId": "i01",
-      "zoneId": "z01",
-      "position": 1
-    },
-    {
-      "id": "r1795370119535",
-      "itemId": "i01",
-      "zoneId": "z02",
-      "position": 2
-    },
-    {
-      "id": "r1795370135542",
-      "itemId": "i01",
-      "zoneId": "z03",
-      "position": 3
-    },
-    {
-      "id": "r_1795372304021_n6di",
-      "itemId": "i07",
-      "zoneId": "z04",
-      "position": 1,
-      "grade": null
-    },
-    {
-      "id": "r_1795372304021_9aoz",
-      "itemId": "i07",
-      "zoneId": "z01",
-      "position": 2,
-      "grade": null
-    },
-    {
-      "id": "r_1795372988749_av7z",
-      "itemId": "i09",
-      "zoneId": "z03",
-      "position": 1,
-      "grade": null
-    },
-    {
-      "id": "r_1795372988749_ozo5",
-      "itemId": "i09",
-      "zoneId": "z02",
-      "position": 2,
-      "grade": null
-    },
-    {
-      "id": "r_1795373000150_qvea",
-      "itemId": "i10",
-      "zoneId": "z01",
-      "position": 1,
-      "grade": null
-    },
-    {
-      "id": "r_1795373000150_3nwq",
-      "itemId": "i10",
-      "zoneId": "z05",
-      "position": 2,
-      "grade": null
-    }
-  ],
+  "results": [],
   "news": [
     {
       "id": "n_1795372304021",

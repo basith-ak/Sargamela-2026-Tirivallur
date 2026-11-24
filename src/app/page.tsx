@@ -49,7 +49,7 @@ export default function HomePage() {
   }
 
   const { eventInfo, leaderboard, flashNews, latestUpdates } = data ?? {
-    eventInfo: { name: 'Sargamela 2026-27', status: 'Upcoming', totalZones: 12, totalCategories: 5 } as EventInfo,
+    eventInfo: { name: 'Sargamela 2026-27', status: 'Upcoming', totalZones: 0, totalCategories: 5 } as EventInfo,
     leaderboard: [],
     flashNews: null,
     latestUpdates: [],

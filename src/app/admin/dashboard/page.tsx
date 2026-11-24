@@ -12,7 +12,7 @@ import {
   FileSpreadsheet, Copy, Edit2, Search, Filter,
   ArrowUp, ArrowDown, RefreshCw, Sliders, Eye,
   Users, User, Award, Medal, ExternalLink, FileText, Check,
-  Download, Upload, Database,
+  Download, Upload, Database, Building2,
 } from 'lucide-react';
 import {
   DB, Zone, Category, Item, Result, News,
@@ -359,6 +359,27 @@ export default function AdminDashboard() {
         });
         if (!res.ok) throw new Error('Failed to delete madrasa');
         showToast('success', `Madrasa "${zone.displayName || zone.name}" deleted.`);
+        setDeleteModal({ open: false, title: '', message: '', onConfirm: async () => {} });
+        await fetchDB();
+      },
+    });
+  };
+
+  const confirmClearAllZones = () => {
+    if (!db) return;
+    setDeleteModal({
+      open: true,
+      title: 'Clear All Madrasas & Results',
+      message: `Are you sure you want to delete ALL ${db.zones.length} madrasas? This will also remove ALL competition results from the system. This action is permanent and cannot be undone.`,
+      confirmText: 'Clear All Madrasas',
+      onConfirm: async () => {
+        const res = await fetch('/api/admin/zones', {
+          method: 'DELETE',
+          headers,
+          body: JSON.stringify({ clearAll: true }),
+        });
+        if (!res.ok) throw new Error('Failed to clear all madrasas');
+        showToast('success', 'All madrasas and results cleared successfully.');
         setDeleteModal({ open: false, title: '', message: '', onConfirm: async () => {} });
         await fetchDB();
       },
@@ -1247,12 +1268,23 @@ export default function AdminDashboard() {
                     Create, reorder, and toggle active status. Inactive madrasas are hidden from public scoring.
                   </p>
                 </div>
-                <button
-                  onClick={() => setZoneModal({ open: true, zone: { active: true, order: db.zones.length + 1 }, isEdit: false })}
-                  className="inline-flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white font-oswald font-bold px-4 py-2 rounded-xl text-sm transition-colors shadow-xs"
-                >
-                  <Plus size={16} /> Add Madrasa
-                </button>
+                <div className="flex items-center gap-2">
+                  {db.zones.length > 0 && (
+                    <button
+                      onClick={confirmClearAllZones}
+                      className="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-crimson font-oswald font-bold px-3 py-2 rounded-xl text-xs transition-colors border border-red-200"
+                      title="Clear all madrasas and results"
+                    >
+                      <Trash2 size={14} /> Clear All Madrasas
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setZoneModal({ open: true, zone: { active: true, order: db.zones.length + 1 }, isEdit: false })}
+                    className="inline-flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white font-oswald font-bold px-4 py-2 rounded-xl text-sm transition-colors shadow-xs"
+                  >
+                    <Plus size={16} /> Add Madrasa
+                  </button>
+                </div>
               </div>
 
               {/* Madrasas Table */}
@@ -1365,6 +1397,15 @@ export default function AdminDashboard() {
                             </tr>
                           );
                         })}
+                      {db.zones.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="py-12 text-center text-gray-400">
+                            <Building2 className="mx-auto mb-2 text-gray-300" size={32} />
+                            <p className="font-oswald font-bold text-gray-600 text-base">No Madrasas Added Yet</p>
+                            <p className="text-xs text-gray-400 mt-1">Click &quot;Add Madrasa&quot; above to register your first madrasa.</p>
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1500,6 +1541,15 @@ export default function AdminDashboard() {
                             </tr>
                           );
                         })}
+                      {db.categories.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="py-12 text-center text-gray-400">
+                            <Layers className="mx-auto mb-2 text-gray-300" size={32} />
+                            <p className="font-oswald font-bold text-gray-600 text-base">No Categories Added Yet</p>
+                            <p className="text-xs text-gray-400 mt-1">Click &quot;Add Category&quot; above to create one.</p>
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -2143,7 +2193,7 @@ export default function AdminDashboard() {
                               }}
                               className="w-full border border-gray-200 bg-white rounded-lg px-2.5 py-1.5 text-xs font-oswald font-semibold focus:outline-none focus:border-crimson"
                             >
-                              <option value="">— Select Winning Madrasa —</option>
+                              <option value="">{activeZones.length === 0 ? '— No active madrasas available —' : '— Select Winning Madrasa —'}</option>
                               {activeZones.map((z) => (
                                 <option key={z.id} value={z.id}>
                                   {z.displayName || z.name} {z.malayalamName ? `(${z.malayalamName})` : ''}
@@ -2174,6 +2224,12 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-100 pr-1">
+                    {activeZones.length === 0 && (
+                      <div className="py-8 text-center text-gray-400">
+                        <p className="font-oswald text-sm">No active madrasas available</p>
+                        <p className="text-xs text-gray-400 mt-1">Add madrasas in the Madrasas tab before assigning grades.</p>
+                      </div>
+                    )}
                     {activeZones.map((zone) => {
                       const currentGrade = gradeAssignments[zone.id] || '';
                       return (

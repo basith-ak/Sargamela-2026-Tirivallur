@@ -122,7 +122,13 @@ export default function DisplayPage() {
           </h2>
 
           <div className="space-y-3">
-            {leaderboard.slice(0, 8).map((entry) => {
+            {leaderboard.length === 0 ? (
+              <div className="rounded-xl p-10 text-center text-gray-500 bg-[#141414] border border-gray-800">
+                <p className="font-oswald text-xl text-gray-400 font-bold uppercase tracking-wider">No Madrasas Registered Yet</p>
+                <p className="text-xs text-gray-600 mt-2 tracking-wide font-sans">Madrasa scores and rankings will appear here once announced</p>
+              </div>
+            ) : (
+              leaderboard.slice(0, 8).map((entry) => {
               const pct = maxPoints > 0 ? (entry.totalPoints / maxPoints) * 100 : 0;
               const rankColors: Record<number, string> = {
                 1: 'linear-gradient(90deg, #C93044 0%, #A02035 100%)',
@@ -173,7 +179,7 @@ export default function DisplayPage() {
                   </div>
                 </div>
               );
-            })}
+            }))}
           </div>
         </div>
 

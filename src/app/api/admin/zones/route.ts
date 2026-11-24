@@ -126,9 +126,25 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const { id } = await request.json();
+    const body = await request.json();
     const db = await readDB();
 
+    // Support clearing all madrasas & results at once
+    if (body.clearAll === true) {
+      const madrasaCount = db.zones.length;
+      const resultCount = db.results.length;
+      db.zones = [];
+      db.results = [];
+      if (db.eventInfo) {
+        db.eventInfo.totalZones = 0;
+      }
+
+      logAudit(db, 'CLEAR_ALL_ZONES', `Cleared all ${madrasaCount} madrasas and ${resultCount} results`);
+      await writeDB(db);
+      return NextResponse.json({ ok: true, clearedMadrasas: madrasaCount, clearedResults: resultCount });
+    }
+
+    const { id } = body;
     const zoneIndex = db.zones.findIndex((z) => z.id === id);
     if (zoneIndex === -1) {
       return NextResponse.json({ error: 'Madrasa not found' }, { status: 404 });

@@ -108,7 +108,7 @@ function getDefaultDB(): DB {
       edition: '2026-27',
       organizer: 'MSM Kozhikode South',
       status: 'Upcoming',
-      totalZones: 7,
+      totalZones: 0,
       totalCategories: 5,
       contactEmail: 'msm.kozhikodesouth@gmail.com',
       contactPhone: '+91 9876543210',
