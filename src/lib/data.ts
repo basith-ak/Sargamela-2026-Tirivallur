@@ -15,10 +15,17 @@ import {
 import { DEFAULT_SCORING_CONFIG } from '@/lib/constants';
 
 const isVercel = Boolean(process.env.VERCEL);
-const hasBlobToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const hasKv = Boolean(kvUrl && kvToken);
+
+function hasBlobToken(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+function getKvConfig(): { url: string; token: string } | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token) return { url, token };
+  return null;
+}
 
 const BLOB_DB_KEY = 'db.json';
 
@@ -33,8 +40,8 @@ const TMP_DB_PATH = path.join(os.tmpdir(), 'sargamela_db.json');
 
 export function getStorageInfo(): { mode: 'blob' | 'kv' | 'ephemeral' | 'local'; persistent: boolean } {
   if (!isVercel) return { mode: 'local', persistent: true };
-  if (hasBlobToken) return { mode: 'blob', persistent: true };
-  if (hasKv) return { mode: 'kv', persistent: true };
+  if (hasBlobToken()) return { mode: 'blob', persistent: true };
+  if (getKvConfig()) return { mode: 'kv', persistent: true };
   return { mode: 'ephemeral', persistent: false };
 }
 
@@ -140,18 +147,46 @@ function readBundledSeed(): DB {
 }
 
 // ---------------------------------------------------------------------------
-// 1. Vercel Blob helpers
+// 1. Vercel Blob helpers (supports both 'private' and 'public' Blob stores)
 // ---------------------------------------------------------------------------
 
 async function blobRead(): Promise<DB | null> {
-  if (!hasBlobToken) return null;
+  if (!hasBlobToken()) return null;
   try {
-    const { list } = await import('@vercel/blob');
+    const { get, list } = await import('@vercel/blob');
+
+    // 1. Try reading as private blob using get()
+    try {
+      const getRes = await get(BLOB_DB_KEY, { access: 'private', useCache: false });
+      if (getRes && getRes.statusCode === 200 && getRes.stream) {
+        const text = await new Response(getRes.stream).text();
+        return JSON.parse(text) as DB;
+      }
+    } catch {
+      // not private or not found yet
+    }
+
+    // 2. Try reading as public blob using get()
+    try {
+      const pubRes = await get(BLOB_DB_KEY, { access: 'public', useCache: false });
+      if (pubRes && pubRes.statusCode === 200 && pubRes.stream) {
+        const text = await new Response(pubRes.stream).text();
+        return JSON.parse(text) as DB;
+      }
+    } catch {
+      // fallback below
+    }
+
+    // 3. Fallback: list() and fetch with token authorization header
     const { blobs } = await list({ prefix: BLOB_DB_KEY });
     if (blobs.length === 0) return null;
     const target = blobs.find((b) => b.pathname === BLOB_DB_KEY) || blobs[0];
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
     const url = `${target.downloadUrl || target.url}?t=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, {
+      cache: 'no-store',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
     if (!res.ok) return null;
     const data = await res.json();
     return data as DB;
@@ -162,20 +197,31 @@ async function blobRead(): Promise<DB | null> {
 }
 
 async function blobWrite(data: DB): Promise<boolean> {
-  if (!hasBlobToken) return false;
+  if (!hasBlobToken()) return false;
   try {
     const { put, list, del } = await import('@vercel/blob');
-    const { blobs } = await list({ prefix: BLOB_DB_KEY });
+    const { blobs } = await list({ prefix: BLOB_DB_KEY }).catch(() => ({ blobs: [] }));
     for (const b of blobs) {
       await del(b.url).catch(() => {});
     }
     const body = JSON.stringify(data, null, 2);
-    await put(BLOB_DB_KEY, body, {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-    });
-    return true;
+
+    // Try 'private' first (user's store has the 'Private' badge), fallback to 'public' if needed
+    try {
+      await put(BLOB_DB_KEY, body, {
+        access: 'private',
+        contentType: 'application/json',
+        addRandomSuffix: false,
+      });
+      return true;
+    } catch {
+      await put(BLOB_DB_KEY, body, {
+        access: 'public',
+        contentType: 'application/json',
+        addRandomSuffix: false,
+      });
+      return true;
+    }
   } catch (e) {
     console.warn('Vercel Blob write failed:', e);
     return false;
@@ -187,10 +233,11 @@ async function blobWrite(data: DB): Promise<boolean> {
 // ---------------------------------------------------------------------------
 
 async function kvRead(): Promise<DB | null> {
-  if (!hasKv) return null;
+  const kv = getKvConfig();
+  if (!kv) return null;
   try {
-    const res = await fetch(`${kvUrl}/get/sargamela_db`, {
-      headers: { Authorization: `Bearer ${kvToken}` },
+    const res = await fetch(`${kv.url}/get/sargamela_db`, {
+      headers: { Authorization: `Bearer ${kv.token}` },
       cache: 'no-store',
     });
     if (!res.ok) return null;
@@ -204,13 +251,14 @@ async function kvRead(): Promise<DB | null> {
 }
 
 async function kvWrite(data: DB): Promise<boolean> {
-  if (!hasKv) return false;
+  const kv = getKvConfig();
+  if (!kv) return false;
   try {
     const body = JSON.stringify(data);
-    const res = await fetch(`${kvUrl}/set/sargamela_db`, {
+    const res = await fetch(`${kv.url}/set/sargamela_db`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${kvToken}`,
+        Authorization: `Bearer ${kv.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify([body]),
@@ -236,12 +284,12 @@ export async function readDB(): Promise<DB> {
 
   if (isVercel) {
     // 1. Try Vercel Blob if token available
-    if (hasBlobToken) {
+    if (hasBlobToken()) {
       dbData = await blobRead();
     }
 
     // 2. Try Upstash / Vercel KV if configured
-    if (!dbData && hasKv) {
+    if (!dbData && getKvConfig()) {
       dbData = await kvRead();
     }
 
@@ -264,6 +312,12 @@ export async function readDB(): Promise<DB> {
         fs.writeFileSync(TMP_DB_PATH, JSON.stringify(dbData, null, 2), 'utf-8');
       } catch (e) {
         console.warn('Could not write seed to /tmp:', e);
+      }
+      // If Blob store or KV is newly created (empty), automatically initialize it with seed data!
+      if (hasBlobToken()) {
+        blobWrite(dbData).catch(() => {});
+      } else if (getKvConfig()) {
+        kvWrite(dbData).catch(() => {});
       }
     }
   } else {
@@ -300,14 +354,14 @@ export async function writeDB(data: DB): Promise<void> {
     }
 
     // If Blob storage configured, also save to Blob
-    if (hasBlobToken) {
+    if (hasBlobToken()) {
       await blobWrite(migrated).catch((err) => {
         console.warn('Blob sync failed:', err);
       });
     }
 
     // If KV configured, also save to KV
-    if (hasKv) {
+    if (getKvConfig()) {
       await kvWrite(migrated).catch((err) => {
         console.warn('KV sync failed:', err);
       });
