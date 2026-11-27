@@ -227,53 +227,6 @@ export default function HomePage() {
             )}
           </div>
         </section>
-
-        {/* Banner/Poster block */}
-        <section className="px-4 mt-6">
-          <div
-            className="rounded-xl overflow-hidden p-10 text-center relative"
-            style={{
-              background: 'linear-gradient(135deg, #2D1B69 0%, #1A0A3A 50%, #0D1B40 100%)',
-              border: '2px solid #F9D84A',
-            }}
-          >
-            <div
-              className="absolute inset-0 opacity-10"
-              style={{ backgroundImage: 'radial-gradient(ellipse at center, #F9D84A 0%, transparent 70%)' }}
-            />
-            <div className="relative z-10">
-              {eventInfo.bannerImage && eventInfo.bannerImage !== '/hero-banner.jpg' && eventInfo.bannerImage !== '/banner.jpg' ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={eventInfo.bannerImage}
-                  alt="Sargamela Banner"
-                  className="max-w-full rounded-lg mx-auto"
-                />
-              ) : (
-                <div>
-                  <p
-                    className="font-oswald font-black text-2xl sm:text-3xl tracking-widest uppercase"
-                    style={{ color: '#E8DEFF', letterSpacing: '0.15em', textShadow: '0 2px 20px rgba(248,228,255,0.3)' }}
-                  >
-                    Generational
-                  </p>
-                  <p
-                    className="font-oswald font-black text-2xl sm:text-3xl tracking-widest uppercase"
-                    style={{ color: '#E8DEFF', letterSpacing: '0.15em', textShadow: '0 2px 20px rgba(248,228,255,0.3)' }}
-                  >
-                    Student Confluence
-                  </p>
-                  <div className="flex justify-center mt-4">
-                    <div className="h-0.5 w-24 bg-gradient-to-r from-gold to-transparent rounded" />
-                  </div>
-                  <p className="text-gold/60 text-xs mt-3 font-oswald tracking-widest uppercase">
-                    Sargamela 2026-27 · MSM Kozhikode South
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
       </main>
 
       <Footer />
