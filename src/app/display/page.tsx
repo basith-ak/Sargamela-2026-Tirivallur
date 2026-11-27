@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ZoneLeaderboardEntry, News, LatestUpdate, EventInfo } from '@/types';
+import Logo from '@/components/Logo';
 
 interface DisplayData {
   eventInfo: EventInfo;
@@ -80,12 +81,8 @@ export default function DisplayPage() {
         style={{ background: 'linear-gradient(90deg, #1A0202 0%, #3A0505 100%)' }}
       >
         <div className="flex items-center gap-4">
-          {/* Logo placeholder */}
-          <div
-            className="w-12 h-12 rounded-full flex items-center justify-center text-gold font-black text-xl"
-            style={{ background: 'linear-gradient(135deg, #F9D84A, #F2C230)', color: '#3A0505' }}
-          >
-            ✦
+          <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
+            <Logo size={40} />
           </div>
           <div>
             <div className="text-white font-black text-2xl tracking-widest uppercase" style={{ fontFamily: 'Oswald, sans-serif' }}>

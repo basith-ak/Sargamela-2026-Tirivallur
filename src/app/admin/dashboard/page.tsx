@@ -872,7 +872,9 @@ export default function AdminDashboard() {
             >
               {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
-            <Logo size={36} />
+            <div className="bg-white rounded-full p-1 flex items-center justify-center shrink-0">
+              <Logo size={32} />
+            </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-oswald font-black text-lg tracking-wide leading-none">
