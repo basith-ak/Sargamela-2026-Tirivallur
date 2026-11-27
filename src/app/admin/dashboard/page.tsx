@@ -102,11 +102,11 @@ export default function AdminDashboard() {
   const [settingsForm, setSettingsForm] = useState({
     name: 'Sargamela 2026-27',
     edition: '2026-27',
-    organizer: 'MSM Kozhikode South',
+    organizer: 'MSM VADAKARA',
     status: 'Upcoming' as 'Upcoming' | 'Live' | 'Completed',
     bannerImage: '',
-    contactEmail: '',
-    contactPhone: '',
+    contactEmail: 'vadakaramsm@gmail.com',
+    contactPhone: '+91 97782 02879',
   });
 
   // Auth & Token verification
@@ -150,7 +150,7 @@ export default function AdminDashboard() {
         setSettingsForm({
           name: currentDB.eventInfo.name || 'Sargamela 2026-27',
           edition: currentDB.eventInfo.edition || '2026-27',
-          organizer: currentDB.eventInfo.organizer || 'MSM Kozhikode South',
+          organizer: currentDB.eventInfo.organizer || 'MSM VADAKARA',
           status: currentDB.eventInfo.status || 'Upcoming',
           bannerImage: currentDB.eventInfo.bannerImage || '',
           contactEmail: currentDB.eventInfo.contactEmail || '',
@@ -882,7 +882,7 @@ export default function AdminDashboard() {
                   v2.0
                 </span>
               </div>
-              <p className="text-white/60 text-xs font-inter leading-tight">MSM Kozhikode South Management</p>
+              <p className="text-white/60 text-xs font-inter leading-tight">MSM VADAKARA Management</p>
             </div>
           </div>
 

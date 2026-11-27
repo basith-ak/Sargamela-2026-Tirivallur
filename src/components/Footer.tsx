@@ -11,25 +11,25 @@ export default function Footer() {
         {/* Organization name */}
         <div className="text-center mb-4">
           <p className="font-oswald text-xl font-bold text-gold tracking-wide">
-            MSM Kozhikode South
+            MSM VADAKARA
           </p>
         </div>
 
         {/* Contact info */}
-        <div className="flex justify-center gap-6 mb-5">
+        <div className="flex flex-wrap justify-center gap-6 mb-5">
           <a
-            href="mailto:msm.kozhikodesouth@gmail.com"
+            href="mailto:vadakaramsm@gmail.com"
             className="flex items-center gap-2 text-gray-300 hover:text-gold transition-colors text-sm"
           >
             <Mail size={14} />
-            <span>msm.kozhikodesouth@gmail.com</span>
+            <span>vadakaramsm@gmail.com</span>
           </a>
           <a
-            href="tel:+919876543210"
+            href="tel:+919778202879"
             className="flex items-center gap-2 text-gray-300 hover:text-gold transition-colors text-sm"
           >
             <Phone size={14} />
-            <span>+91 98765 43210</span>
+            <span>+91 97782 02879</span>
           </a>
         </div>
 
@@ -61,7 +61,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="text-center space-y-1">
           <p className="text-gray-400 text-xs">
-            © 2026 MSM Kozhikode South. All rights reserved.
+            © 2026 MSM VADAKARA. All rights reserved.
           </p>
           <p className="text-gray-500 text-xs">
             Powered by{' '}

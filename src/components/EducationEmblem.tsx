@@ -37,8 +37,8 @@ export default function EducationEmblem({ size = 80, className = '' }: Education
       <text x="52" y="55" fontSize="6" fill="#F9D84A">★</text>
       {/* Text around ring */}
       <path id="topArc" d="M 10 40 A 30 30 0 0 1 70 40" fill="none"/>
-      <text fontSize="5.5" fill="#7A1510" fontFamily="serif" fontWeight="bold">
-        <textPath href="#topArc" startOffset="10%">MSM KOZHIKODE SOUTH</textPath>
+      <text fontSize="5.5" fill="#7A1510" fontFamily="serif" fontWeight="bold" textAnchor="middle">
+        <textPath href="#topArc" startOffset="50%">MSM VADAKARA</textPath>
       </text>
     </svg>
   );

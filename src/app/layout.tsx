@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sargamela 2026 | MSM Kozhikode South",
-  description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival organised by MSM Kozhikode South",
-  keywords: "Sargamela, 2026, MSM, Kozhikode South, Madrasa, Arts Festival, Scoreboard",
+  title: "Sargamela 2026 | MSM VADAKARA",
+  description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival organised by MSM VADAKARA",
+  keywords: "Sargamela, 2026, MSM, VADAKARA, Madrasa, Arts Festival, Scoreboard",
   icons: {
     icon: '/favicon.svg',
   },
   openGraph: {
-    title: "Sargamela 2026-27 | MSM Kozhikode South",
+    title: "Sargamela 2026-27 | MSM VADAKARA",
     description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival",
     type: "website",
   },
