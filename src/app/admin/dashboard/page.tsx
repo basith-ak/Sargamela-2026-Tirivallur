@@ -15,7 +15,7 @@ import {
   Download, Upload, Database, Building2,
 } from 'lucide-react';
 import {
-  DB, Zone, Category, Item, Result, News,
+  DB, Zone, Category, Item, Result, News, LatestUpdate,
   ScoringConfig, ScoringPosition, ScoringGrade, AuditLog
 } from '@/types';
 import { DEFAULT_SCORING_CONFIG } from '@/lib/constants';
@@ -96,6 +96,12 @@ export default function AdminDashboard() {
     contentMl: '',
     isFlash: false,
     category: 'announcement',
+  });
+
+  // Latest updates form state
+  const [latestUpdateForm, setLatestUpdateForm] = useState<{ id?: string; text: string; textMl: string }>({
+    text: '',
+    textMl: '',
   });
 
   // Settings state
@@ -781,6 +787,73 @@ export default function AdminDashboard() {
         showToast('success', 'News deleted.');
         setDeleteModal({ open: false, title: '', message: '', onConfirm: async () => {} });
         await fetchDB();
+      },
+    });
+  };
+
+  // ---------------- LATEST UPDATES ACTIONS ----------------
+  const saveLatestUpdatesList = async (updatedList: LatestUpdate[], successMessage: string) => {
+    const res = await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ latestUpdates: updatedList }),
+    });
+    if (!res.ok) throw new Error('Failed to save latest updates');
+    showToast('success', successMessage);
+    await fetchDB();
+  };
+
+  const handleSaveLatestUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!db) return;
+    if (!latestUpdateForm.text.trim() && !latestUpdateForm.textMl.trim()) {
+      showToast('error', 'Enter update text in English or Malayalam');
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const current = db.latestUpdates || [];
+      let updatedList: LatestUpdate[];
+      if (latestUpdateForm.id) {
+        updatedList = current.map((u) =>
+          u.id === latestUpdateForm.id
+            ? { ...u, text: latestUpdateForm.text.trim(), textMl: latestUpdateForm.textMl.trim() }
+            : u
+        );
+      } else {
+        const newItem: LatestUpdate = {
+          id: `u${Date.now()}`,
+          text: latestUpdateForm.text.trim(),
+          textMl: latestUpdateForm.textMl.trim(),
+        };
+        updatedList = [newItem, ...current];
+      }
+      await saveLatestUpdatesList(
+        updatedList,
+        latestUpdateForm.id ? 'Latest update saved!' : 'Latest update added!'
+      );
+      setLatestUpdateForm({ text: '', textMl: '' });
+    } catch (err: any) {
+      showToast('error', err.message || 'Failed to save latest update');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const confirmDeleteLatestUpdate = (item: LatestUpdate) => {
+    if (!db) return;
+    setDeleteModal({
+      open: true,
+      title: 'Delete Latest Update',
+      message: `Delete update "${item.textMl || item.text}"?`,
+      confirmText: 'Delete Update',
+      onConfirm: async () => {
+        const updatedList = (db.latestUpdates || []).filter((u) => u.id !== item.id);
+        await saveLatestUpdatesList(updatedList, 'Latest update deleted.');
+        if (latestUpdateForm.id === item.id) {
+          setLatestUpdateForm({ text: '', textMl: '' });
+        }
+        setDeleteModal({ open: false, title: '', message: '', onConfirm: async () => {} });
       },
     });
   };
@@ -2325,6 +2398,107 @@ export default function AdminDashboard() {
                     Post bilingual updates and flash news alerts that scroll on the big screen ticker.
                   </p>
                 </div>
+              </div>
+
+              {/* Latest Updates Management (Home Page Box) */}
+              <div className="bg-white rounded-2xl card-shadow p-5 border border-gray-100 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-oswald font-bold text-lg text-gray-900 tracking-wide">
+                      Latest Updates (Home Page)
+                    </h3>
+                    <p className="text-gray-500 text-xs">
+                      Add, edit, or delete the bullet-point updates shown in the &quot;Latest Updates&quot; box on the home page.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full font-semibold">
+                    {(db.latestUpdates || []).length} items
+                  </span>
+                </div>
+
+                <form onSubmit={handleSaveLatestUpdate} className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label className="block text-xs font-oswald font-bold uppercase text-gray-600 mb-1">
+                      Update Text (Malayalam)
+                    </label>
+                    <input
+                      type="text"
+                      value={latestUpdateForm.textMl}
+                      onChange={(e) => setLatestUpdateForm({ ...latestUpdateForm, textMl: e.target.value })}
+                      placeholder="ഉദാ: സ്റ്റേജ് 2 മത്സരം ആരംഭിച്ചു..."
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
+                      style={{ fontFamily: 'Noto Sans Malayalam' }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-oswald font-bold uppercase text-gray-600 mb-1">
+                      Update Text (English)
+                    </label>
+                    <input
+                      type="text"
+                      value={latestUpdateForm.text}
+                      onChange={(e) => setLatestUpdateForm({ ...latestUpdateForm, text: e.target.value })}
+                      placeholder="e.g. Stage 2 competition started..."
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
+                    />
+                  </div>
+                  <div className="md:col-span-2 flex items-center justify-end gap-2">
+                    {latestUpdateForm.id && (
+                      <button
+                        type="button"
+                        onClick={() => setLatestUpdateForm({ text: '', textMl: '' })}
+                        className="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 font-oswald font-bold text-xs uppercase"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isSaving}
+                      className="inline-flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white font-oswald font-bold px-5 py-2 rounded-xl text-sm transition-colors shadow-xs"
+                    >
+                      {latestUpdateForm.id ? <Save size={16} /> : <Plus size={16} />}
+                      {latestUpdateForm.id ? 'Update Item' : 'Add Latest Update'}
+                    </button>
+                  </div>
+                </form>
+
+                {(db.latestUpdates || []).length === 0 ? (
+                  <p className="text-xs text-gray-400 italic py-2">No latest updates added yet.</p>
+                ) : (
+                  <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+                    {(db.latestUpdates || []).map((u) => (
+                      <div key={u.id} className="flex items-start justify-between gap-3 p-3 bg-amber-50/30 hover:bg-amber-50/60 transition-colors">
+                        <div className="space-y-0.5 flex-1">
+                          {u.textMl && (
+                            <p className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                              {u.textMl}
+                            </p>
+                          )}
+                          {u.text && <p className="text-xs text-gray-500">{u.text}</p>}
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setLatestUpdateForm({ id: u.id, text: u.text || '', textMl: u.textMl || '' })}
+                            className="p-1.5 text-gray-400 hover:text-crimson rounded-lg hover:bg-red-50 transition-colors"
+                            title="Edit Update"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => confirmDeleteLatestUpdate(u)}
+                            className="p-1.5 text-gray-400 hover:text-crimson rounded-lg hover:bg-red-50 transition-colors"
+                            title="Delete Update"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Compose Card */}

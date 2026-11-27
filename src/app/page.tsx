@@ -143,7 +143,7 @@ export default function HomePage() {
                       className="text-gray-800 text-sm leading-relaxed font-semibold"
                       style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
                     >
-                      {update.textMl}
+                      {update.textMl || update.text}
                     </p>
                   </div>
                 ))}
