@@ -36,7 +36,7 @@ export default function Footer() {
         {/* Social buttons */}
         <div className="flex justify-center gap-3 mb-6">
           <a
-            href="https://instagram.com/msmkozhikodesouth"
+            href="https://www.instagram.com/msm_vadakara?gwpx=OGk4MzlpemJsOWhq"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white px-5 py-2 rounded-lg font-oswald font-semibold tracking-wide transition-colors text-sm"
@@ -45,7 +45,7 @@ export default function Footer() {
             Instagram
           </a>
           <a
-            href="https://youtube.com/@msmkozhikodesouth"
+            href="https://youtube.com/@msmvadakara1516?si=XHtlk29UKK_ZtMmw"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white px-5 py-2 rounded-lg font-oswald font-semibold tracking-wide transition-colors text-sm"
