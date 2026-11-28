@@ -12,12 +12,13 @@ import {
   FileSpreadsheet, Copy, Edit2, Search, Filter,
   ArrowUp, ArrowDown, RefreshCw, Sliders, Eye,
   Users, User, Award, Medal, ExternalLink, FileText, Check,
-  Download, Upload, Database, Building2,
+  Download, Upload, Database, Building2, Globe, Activity,
 } from 'lucide-react';
 import {
   DB, Zone, Category, Item, Result, News, LatestUpdate,
   ScoringConfig, ScoringPosition, ScoringGrade, AuditLog
 } from '@/types';
+import type { VisitorSummary } from '@/lib/visitors';
 import { DEFAULT_SCORING_CONFIG } from '@/lib/constants';
 
 type TabType = 'overview' | 'zones' | 'categories' | 'items' | 'scoring' | 'results' | 'news' | 'settings';
@@ -45,6 +46,8 @@ export default function AdminDashboard() {
   const [storageInfo, setStorageInfo] = useState<{ mode: string; persistent: boolean }>({ mode: 'local', persistent: true });
   const [storageModalOpen, setStorageModalOpen] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
+  const [visitorStats, setVisitorStats] = useState<VisitorSummary | null>(null);
+  const [loadingVisitors, setLoadingVisitors] = useState(false);
 
   // Zone modal
   const [zoneModal, setZoneModal] = useState<{
@@ -238,9 +241,59 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchVisitors = useCallback(async () => {
+    if (!token) return;
+    setLoadingVisitors(true);
+    try {
+      const res = await fetch(`/api/admin/visitors?t=${Date.now()}`, {
+        headers: { 'x-admin-password': token },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data: VisitorSummary = await res.json();
+        setVisitorStats(data);
+      }
+    } catch {
+      // ignore visitor fetch errors
+    } finally {
+      setLoadingVisitors(false);
+    }
+  }, [token]);
+
+  const confirmResetVisitors = () => {
+    setDeleteModal({
+      open: true,
+      title: 'Reset Visitor Counter',
+      message: 'Reset all website visitor counts and traffic history back to zero?',
+      confirmText: 'Reset Stats',
+      onConfirm: async () => {
+        const res = await fetch('/api/admin/visitors', {
+          method: 'DELETE',
+          headers,
+        });
+        if (!res.ok) throw new Error('Failed to reset visitor stats');
+        const data = await res.json();
+        if (data.summary) setVisitorStats(data.summary);
+        showToast('success', 'Visitor counter reset to zero.');
+        setDeleteModal({ open: false, title: '', message: '', onConfirm: async () => {} });
+      },
+    });
+  };
+
   useEffect(() => {
-    if (token) fetchDB();
-  }, [token, fetchDB]);
+    if (token) {
+      fetchDB();
+      fetchVisitors();
+    }
+  }, [token, fetchDB, fetchVisitors]);
+
+  useEffect(() => {
+    if (!token || activeTab !== 'overview') return;
+    const interval = setInterval(() => {
+      fetchVisitors();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [token, activeTab, fetchVisitors]);
 
   // Sync Results Entry selections
   useEffect(() => {
@@ -1225,6 +1278,166 @@ export default function AdminDashboard() {
                     <div className="text-gray-400 text-[11px] mt-1">{sub}</div>
                   </button>
                 ))}
+              </div>
+
+              {/* Website Visitors & Traffic Analytics */}
+              <div className="bg-white rounded-2xl card-shadow p-5 border border-gray-100 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-crimson/10 text-crimson flex items-center justify-center">
+                      <Globe size={18} />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-oswald font-bold text-lg text-gray-800">
+                          Website Visitors
+                        </h3>
+                        <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-oswald font-bold px-2 py-0.5 rounded-full">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          {visitorStats?.activeNow ?? 0} Active Now
+                        </span>
+                      </div>
+                      <p className="text-gray-400 text-xs">
+                        Live public visitor tracking across Home, Scores, Details, and News (excludes admin visits).
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={fetchVisitors}
+                      disabled={loadingVisitors}
+                      className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-oswald font-bold px-3 py-1.5 rounded-xl transition-colors"
+                    >
+                      <RefreshCw size={13} className={loadingVisitors ? 'animate-spin' : ''} />
+                      Refresh
+                    </button>
+                    <button
+                      type="button"
+                      onClick={confirmResetVisitors}
+                      className="inline-flex items-center gap-1 text-gray-400 hover:text-crimson hover:bg-red-50 text-xs font-oswald font-bold px-2.5 py-1.5 rounded-xl transition-colors"
+                      title="Reset visitor statistics"
+                    >
+                      <Trash2 size={13} />
+                      Reset
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3.5">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-oswald font-bold uppercase tracking-wider text-emerald-700">
+                        Active (Last 10m)
+                      </span>
+                      <Activity size={15} className="text-emerald-600" />
+                    </div>
+                    <div className="font-mono-num font-black text-2xl text-emerald-700">
+                      {visitorStats?.activeNow ?? 0}
+                    </div>
+                    <div className="text-[11px] text-emerald-600/80 mt-0.5">Currently browsing</div>
+                  </div>
+
+                  <div className="bg-amber-50/70 border border-amber-100 rounded-xl p-3.5">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-oswald font-bold uppercase tracking-wider text-amber-800">
+                        Today&apos;s Visitors
+                      </span>
+                      <User size={15} className="text-amber-600" />
+                    </div>
+                    <div className="font-mono-num font-black text-2xl text-amber-700">
+                      {visitorStats?.todayVisitors ?? 0}
+                    </div>
+                    <div className="text-[11px] text-amber-700/80 mt-0.5">
+                      {visitorStats?.todayVisits ?? 0} visits · {visitorStats?.todayPageViews ?? 0} views
+                    </div>
+                  </div>
+
+                  <div className="bg-red-50/60 border border-red-100 rounded-xl p-3.5">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-oswald font-bold uppercase tracking-wider text-crimson">
+                        Total Unique People
+                      </span>
+                      <Users size={15} className="text-crimson" />
+                    </div>
+                    <div className="font-mono-num font-black text-2xl text-crimson">
+                      {visitorStats?.totalUniqueVisitors ?? 0}
+                    </div>
+                    <div className="text-[11px] text-gray-500 mt-0.5">
+                      {visitorStats?.totalVisits ?? 0} total sessions
+                    </div>
+                  </div>
+
+                  <div className="bg-blue-50/60 border border-blue-100 rounded-xl p-3.5">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-oswald font-bold uppercase tracking-wider text-blue-700">
+                        Total Page Views
+                      </span>
+                      <Eye size={15} className="text-blue-600" />
+                    </div>
+                    <div className="font-mono-num font-black text-2xl text-blue-700">
+                      {visitorStats?.totalPageViews ?? 0}
+                    </div>
+                    <div className="text-[11px] text-blue-600/80 mt-0.5">Across all public tabs</div>
+                  </div>
+                </div>
+
+                {/* Page Breakdown & Recent Daily History */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+                  <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-100">
+                    <h4 className="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 mb-2.5">
+                      Views by Page
+                    </h4>
+                    <div className="space-y-2">
+                      {(visitorStats?.topPages ?? []).map((pg) => {
+                        const maxViews = Math.max(1, ...(visitorStats?.topPages.map((p) => p.views) ?? [1]));
+                        const pct = Math.round((pg.views / maxViews) * 100);
+                        return (
+                          <div key={pg.path} className="space-y-1">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-semibold text-gray-700">{pg.label}</span>
+                              <span className="font-mono-num font-bold text-gray-600">{pg.views}</span>
+                            </div>
+                            <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-crimson rounded-full transition-all"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-100">
+                    <h4 className="text-xs font-oswald font-bold uppercase tracking-wider text-gray-500 mb-2.5">
+                      Daily Traffic (Last 7 Days)
+                    </h4>
+                    {!visitorStats || visitorStats.dailyHistory.length === 0 ? (
+                      <p className="text-xs text-gray-400 italic py-4 text-center">
+                        No public visits recorded yet. Traffic appears automatically as users open the site.
+                      </p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {visitorStats.dailyHistory.map((day) => (
+                          <div
+                            key={day.date}
+                            className="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-gray-100"
+                          >
+                            <span className="font-mono font-semibold text-gray-700">{day.date}</span>
+                            <div className="flex items-center gap-3 text-[11px]">
+                              <span className="font-bold text-crimson">{day.uniqueVisitors} people</span>
+                              <span className="text-gray-500">{day.visits} visits</span>
+                              <span className="text-gray-400">{day.pageViews} views</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Quick Actions & Recent Results */}
