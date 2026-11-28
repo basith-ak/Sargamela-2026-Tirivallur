@@ -82,7 +82,7 @@ export default function AdminDashboard() {
   const [resultItem, setResultItem] = useState('');
   const [resultStatus, setResultStatus] = useState<'Pending' | 'Ongoing' | 'Completed'>('Pending');
   const [triggerFlashOnComplete, setTriggerFlashOnComplete] = useState(true);
-  const [positionAssignments, setPositionAssignments] = useState<Record<number, string>>({});
+  const [positionAssignments, setPositionAssignments] = useState<Record<number, string[]>>({});
   const [gradeAssignments, setGradeAssignments] = useState<Record<string, string>>({});
 
   // Scoring form state (live draft)
@@ -279,12 +279,13 @@ export default function AdminDashboard() {
     }
 
     const itemResults = db.results.filter((r) => r.itemId === resultItem);
-    const newPos: Record<number, string> = {};
+    const newPos: Record<number, string[]> = {};
     const newGrades: Record<string, string> = {};
 
     for (const r of itemResults) {
       if (r.position) {
-        newPos[r.position] = r.zoneId;
+        if (!newPos[r.position]) newPos[r.position] = [];
+        newPos[r.position].push(r.zoneId);
       }
       if (r.grade) {
         newGrades[r.zoneId] = r.grade;
@@ -679,9 +680,12 @@ export default function AdminDashboard() {
       return;
     }
 
-    const posArray = Object.entries(positionAssignments)
-      .filter(([_, zId]) => Boolean(zId))
-      .map(([pos, zId]) => ({ position: Number(pos), zoneId: zId }));
+    const posArray: { position: number; zoneId: string }[] = [];
+    for (const [pos, zIds] of Object.entries(positionAssignments)) {
+      for (const zId of zIds) {
+        if (zId) posArray.push({ position: Number(pos), zoneId: zId });
+      }
+    }
 
     const gradeArray = Object.entries(gradeAssignments)
       .filter(([_, gr]) => Boolean(gr))
@@ -2255,43 +2259,92 @@ export default function AdminDashboard() {
                   <div className="space-y-3">
                     {db.scoringConfig.positions.map((p) => {
                       const pts = currentSelectedItemObj?.type === 'group' ? p.groupPoints : p.individualPoints;
+                      const selectedZones = positionAssignments[p.position]?.length
+                        ? positionAssignments[p.position]
+                        : [''];
                       return (
                         <div
                           key={p.position}
-                          className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200/70"
+                          className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200/70"
                         >
-                          <div className="w-10 text-center flex-shrink-0">
+                          <div className="w-10 text-center flex-shrink-0 pt-1">
                             <span className="text-2xl">
                               {p.position === 1 ? '🥇' : p.position === 2 ? '🥈' : p.position === 3 ? '🥉' : '🎖️'}
                             </span>
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="font-oswald font-bold text-xs uppercase text-gray-700">
-                                {p.label}
-                              </span>
-                              <span className="font-mono-num font-bold text-xs text-crimson">
-                                +{pts} pts
-                              </span>
+                          <div className="flex-1 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-oswald font-bold text-xs uppercase text-gray-700">
+                                  {p.label}
+                                </span>
+                                <span className="font-mono-num font-bold text-xs text-crimson">
+                                  +{pts} pts
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPositionAssignments((prev) => {
+                                    const current = prev[p.position]?.length ? prev[p.position] : [''];
+                                    return {
+                                      ...prev,
+                                      [p.position]: [...current, ''],
+                                    };
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 text-[11px] font-oswald font-bold uppercase text-crimson hover:text-crimson-dark bg-white hover:bg-red-50 border border-crimson/20 px-2 py-0.5 rounded-lg transition-colors"
+                                title={`Add another ${p.label} winner (tie)`}
+                              >
+                                <Plus size={12} /> Add Tie
+                              </button>
                             </div>
-                            <select
-                              value={positionAssignments[p.position] || ''}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setPositionAssignments((prev) => ({
-                                  ...prev,
-                                  [p.position]: val,
-                                }));
-                              }}
-                              className="w-full border border-gray-200 bg-white rounded-lg px-2.5 py-1.5 text-xs font-oswald font-semibold focus:outline-none focus:border-crimson"
-                            >
-                              <option value="">{activeZones.length === 0 ? '— No active madrasas available —' : '— Select Winning Madrasa —'}</option>
-                              {activeZones.map((z) => (
-                                <option key={z.id} value={z.id}>
-                                  {z.displayName || z.name} {z.malayalamName ? `(${z.malayalamName})` : ''}
-                                </option>
-                              ))}
-                            </select>
+
+                            {selectedZones.map((zoneVal, idx) => (
+                              <div key={idx} className="flex items-center gap-1.5">
+                                <select
+                                  value={zoneVal}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setPositionAssignments((prev) => {
+                                      const current = [...(prev[p.position]?.length ? prev[p.position] : [''])];
+                                      current[idx] = val;
+                                      return {
+                                        ...prev,
+                                        [p.position]: current,
+                                      };
+                                    });
+                                  }}
+                                  className="w-full border border-gray-200 bg-white rounded-lg px-2.5 py-1.5 text-xs font-oswald font-semibold focus:outline-none focus:border-crimson"
+                                >
+                                  <option value="">{activeZones.length === 0 ? '— No active madrasas available —' : '— Select Winning Madrasa —'}</option>
+                                  {activeZones.map((z) => (
+                                    <option key={z.id} value={z.id}>
+                                      {z.displayName || z.name} {z.malayalamName ? `(${z.malayalamName})` : ''}
+                                    </option>
+                                  ))}
+                                </select>
+                                {selectedZones.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPositionAssignments((prev) => {
+                                        const current = [...(prev[p.position] || [])];
+                                        current.splice(idx, 1);
+                                        return {
+                                          ...prev,
+                                          [p.position]: current,
+                                        };
+                                      });
+                                    }}
+                                    className="p-1.5 text-gray-400 hover:text-crimson rounded-lg hover:bg-red-50 transition-colors shrink-0"
+                                    title="Remove this winner slot"
+                                  >
+                                    <X size={14} />
+                                  </button>
+                                )}
+                              </div>
+                            ))}
                           </div>
                         </div>
                       );

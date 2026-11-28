@@ -61,25 +61,20 @@ export async function POST(request: NextRequest) {
       // 1. Remove all existing results for this item
       db.results = db.results.filter((r) => r.itemId !== itemId);
 
-      // 2. Map of zoneId -> Result record
-      const zoneResultMap = new Map<string, Result>();
+      // 2. Build Result records (supports multiple winners per position and multiple entries per zone)
+      const newResults: Result[] = [];
 
       // Position assignments: [{ position: 1, zoneId: 'z01' }, ...]
       if (Array.isArray(positionAssignments)) {
         for (const pa of positionAssignments) {
           if (!pa.zoneId || !pa.position) continue;
-          const existing = zoneResultMap.get(pa.zoneId);
-          if (existing) {
-            existing.position = pa.position;
-          } else {
-            zoneResultMap.set(pa.zoneId, {
-              id: `r_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-              itemId,
-              zoneId: pa.zoneId,
-              position: pa.position,
-              grade: null,
-            });
-          }
+          newResults.push({
+            id: `r_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
+            itemId,
+            zoneId: pa.zoneId,
+            position: pa.position,
+            grade: null,
+          });
         }
       }
 
@@ -87,12 +82,12 @@ export async function POST(request: NextRequest) {
       if (Array.isArray(gradeAssignments)) {
         for (const ga of gradeAssignments) {
           if (!ga.zoneId || !ga.grade) continue;
-          const existing = zoneResultMap.get(ga.zoneId);
+          const existing = newResults.find((r) => r.zoneId === ga.zoneId && !r.grade);
           if (existing) {
             existing.grade = ga.grade;
           } else {
-            zoneResultMap.set(ga.zoneId, {
-              id: `r_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+            newResults.push({
+              id: `r_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
               itemId,
               zoneId: ga.zoneId,
               position: null,
@@ -103,9 +98,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Add all new results to db.results
-      Array.from(zoneResultMap.values()).forEach((res) => {
-        db.results.push(res);
-      });
+      db.results.push(...newResults);
 
       // 3. Update item status if requested
       if (itemStatus && ['Pending', 'Ongoing', 'Completed'].includes(itemStatus)) {
@@ -136,13 +129,13 @@ export async function POST(request: NextRequest) {
       logAudit(
         db,
         'SAVE_ITEM_RESULTS',
-        `Recorded results for item ${item.name}: ${zoneResultMap.size} zone entries. Status: ${item.status}.`
+        `Recorded results for item ${item.name}: ${newResults.length} entries. Status: ${item.status}.`
       );
       await writeDB(db);
 
       return NextResponse.json({
         ok: true,
-        savedResultsCount: zoneResultMap.size,
+        savedResultsCount: newResults.length,
         leaderboard: computeLeaderboard(db),
       });
     }

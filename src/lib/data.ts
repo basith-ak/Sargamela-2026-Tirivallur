@@ -600,16 +600,25 @@ export function getCategoryMatrix(categoryId: string, db: DB): CategoryMatrix | 
 
   const rows = zones.map((zone) => {
     const cells = items.map((item) => {
-      const result = results.find(
+      const itemZoneResults = results.filter(
         (r) => r.itemId === item.id && r.zoneId === zone.id
       );
-      if (!result) return { points: null, position: null, grade: null };
+      if (itemZoneResults.length === 0) return { points: null, position: null, grade: null };
 
-      const points = calculatePointsForResult(result, item, scoringConfig);
+      const points = itemZoneResults.reduce(
+        (sum, r) => sum + calculatePointsForResult(r, item, scoringConfig),
+        0
+      );
+      const positions = itemZoneResults
+        .map((r) => r.position)
+        .filter((p): p is number => typeof p === 'number' && p > 0);
+      const bestPosition = positions.length > 0 ? Math.min(...positions) : null;
+      const grade = itemZoneResults.find((r) => r.grade)?.grade ?? null;
+
       return {
         points: points > 0 ? points : null,
-        position: result.position ?? null,
-        grade: result.grade ?? null,
+        position: bestPosition,
+        grade,
       };
     });
 
