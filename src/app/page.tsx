@@ -64,10 +64,13 @@ export default function HomePage() {
         {/* Hero Banner Section */}
         <section className="relative overflow-hidden w-full bg-[#FAF5E6] border-b border-amber-200/60 shadow-xs">
           <div className="w-full max-w-5xl mx-auto">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={eventInfo.bannerImage || '/hero-banner.jpg'}
-              alt={eventInfo.name || 'മദ്‌റസ സർഗ്ഗമേള 2026-27'}
+            <video
+              src="/hero-banner.mp4"
+              poster={eventInfo.bannerImage || '/hero-banner.jpg'}
+              autoPlay
+              loop
+              muted
+              playsInline
               className="w-full h-auto object-contain max-h-[480px] mx-auto block"
             />
           </div>
