@@ -128,7 +128,7 @@ export default function DetailsPage() {
                       className="sticky-col bg-maroon text-white px-4 py-3 text-left font-oswald font-bold text-xs tracking-widest uppercase whitespace-nowrap shadow-sm"
                       style={{ minWidth: '120px' }}
                     >
-                      <span style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>മദ്റസ</span>
+                      <span style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>മദ്റസ</span>
                     </th>
 
                     {/* Item column headers - vertical text */}
@@ -170,7 +170,7 @@ export default function DetailsPage() {
                       >
                         <div>{row.zone.displayName || row.zone.name}</div>
                         {row.zone.malayalamName && (
-                          <div className="text-xs text-gray-400" style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>
+                          <div className="text-xs text-gray-400" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                             {row.zone.malayalamName}
                           </div>
                         )}

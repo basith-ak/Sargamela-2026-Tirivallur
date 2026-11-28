@@ -198,7 +198,7 @@ export default function DisplayPage() {
             <div className="p-4 space-y-3 overflow-y-auto">
               {latestUpdates.map((u) => (
                 <div key={u.id} className="text-gray-300 text-sm border-l-2 border-gold pl-3">
-                  <p style={{ fontFamily: 'Noto Sans Malayalam, sans-serif', fontSize: '14px' }}>
+                  <p style={{ fontFamily: 'Anek Malayalam, sans-serif', fontSize: '14px' }}>
                     {u.textMl}
                   </p>
                 </div>
@@ -257,7 +257,7 @@ export default function DisplayPage() {
           <div className="flex-1 overflow-hidden">
             <span
               className="ticker-animate text-white font-semibold text-sm"
-              style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+              style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
             >
               {flashNews.contentMl} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {flashNews.content}
             </span>

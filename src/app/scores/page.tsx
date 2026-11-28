@@ -163,7 +163,7 @@ export default function ScoresPage() {
 
                         {/* Malayalam name if present */}
                         {entry.zone.malayalamName && (
-                          <div className={`text-xs ${isTop3 ? (rank === 2 ? 'text-maroon/70' : 'text-white/70') : 'text-gray-400'}`} style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}>
+                          <div className={`text-xs ${isTop3 ? (rank === 2 ? 'text-maroon/70' : 'text-white/70') : 'text-gray-400'}`} style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                             {entry.zone.malayalamName}
                           </div>
                         )}

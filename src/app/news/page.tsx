@@ -97,7 +97,7 @@ export default function NewsPage() {
 
                   <h2
                     className="text-white font-bold text-lg leading-tight mb-1"
-                    style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                    style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                   >
                     {item.titleMl}
                   </h2>
@@ -105,7 +105,7 @@ export default function NewsPage() {
 
                   <p
                     className="text-white/90 text-sm leading-relaxed"
-                    style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                    style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                   >
                     {item.contentMl}
                   </p>
@@ -136,7 +136,7 @@ export default function NewsPage() {
                   {/* Title */}
                   <h2
                     className="font-bold text-lg text-gray-900 leading-tight mb-0.5"
-                    style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                    style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                   >
                     {item.titleMl}
                   </h2>
@@ -145,7 +145,7 @@ export default function NewsPage() {
                   {/* Content */}
                   <p
                     className="text-gray-700 text-sm leading-relaxed mb-2"
-                    style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                    style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                   >
                     {item.contentMl}
                   </p>

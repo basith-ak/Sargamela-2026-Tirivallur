@@ -43,7 +43,7 @@ const config: Config = {
         oswald: ["Oswald", "sans-serif"],
         inter: ["Inter", "sans-serif"],
         mono: ["Roboto Mono", "monospace"],
-        malayalam: ["Noto Sans Malayalam", "Manjari", "sans-serif"],
+        malayalam: ["Anek Malayalam", "Manjari", "sans-serif"],
       },
       keyframes: {
         ticker: {

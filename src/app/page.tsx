@@ -114,7 +114,7 @@ export default function HomePage() {
                   <div className="overflow-hidden mt-1">
                     <p
                       className="text-white text-sm leading-relaxed"
-                      style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                      style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                     >
                       {flashNews.contentMl}
                     </p>
@@ -144,7 +144,7 @@ export default function HomePage() {
                     <span className="text-crimson font-bold mt-0.5">●</span>
                     <p
                       className="text-gray-800 text-sm leading-relaxed font-semibold"
-                      style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                      style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                     >
                       {update.textMl || update.text}
                     </p>
@@ -202,7 +202,7 @@ export default function HomePage() {
                     </div>
                     <div
                       className={`text-xs ${entry.rank === 1 ? 'text-maroon/70' : 'text-gray-400'}`}
-                      style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+                      style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                     >
                       {entry.zone.malayalamName}
                     </div>

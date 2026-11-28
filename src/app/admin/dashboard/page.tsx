@@ -1277,7 +1277,7 @@ export default function AdminDashboard() {
                                   {zone.displayName || zone.name}
                                 </span>
                                 {zone.malayalamName && (
-                                  <span className="text-xs text-gray-400 ml-2" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                                  <span className="text-xs text-gray-400 ml-2" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                                     {zone.malayalamName}
                                   </span>
                                 )}
@@ -1443,7 +1443,7 @@ export default function AdminDashboard() {
                               </td>
 
                               {/* Malayalam */}
-                              <td className="py-3 px-4 text-sm text-gray-600" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                              <td className="py-3 px-4 text-sm text-gray-600" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                                 {zone.malayalamName || '—'}
                               </td>
 
@@ -1584,7 +1584,7 @@ export default function AdminDashboard() {
                               </td>
 
                               {/* Malayalam Name */}
-                              <td className="py-3 px-4 text-sm text-gray-600" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                              <td className="py-3 px-4 text-sm text-gray-600" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                                 {cat.malayalamName || '—'}
                               </td>
 
@@ -1776,7 +1776,7 @@ export default function AdminDashboard() {
                               {item.name}
                             </td>
 
-                            <td className="py-3 px-4 text-sm text-gray-600" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                            <td className="py-3 px-4 text-sm text-gray-600" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                               {item.malayalamName || '—'}
                             </td>
 
@@ -2223,7 +2223,7 @@ export default function AdminDashboard() {
                         </span>
                       </div>
                       {currentSelectedItemObj.malayalamName && (
-                        <p className="text-white/80 text-xs" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                        <p className="text-white/80 text-xs" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                           {currentSelectedItemObj.malayalamName}
                         </p>
                       )}
@@ -2384,7 +2384,7 @@ export default function AdminDashboard() {
                               {zone.displayName || zone.name}
                             </span>
                             {zone.malayalamName && (
-                              <span className="text-xs text-gray-400 ml-2" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                              <span className="text-xs text-gray-400 ml-2" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                                 {zone.malayalamName}
                               </span>
                             )}
@@ -2480,7 +2480,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setLatestUpdateForm({ ...latestUpdateForm, textMl: e.target.value })}
                       placeholder="ഉദാ: സ്റ്റേജ് 2 മത്സരം ആരംഭിച്ചു..."
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
-                      style={{ fontFamily: 'Noto Sans Malayalam' }}
+                      style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                     />
                   </div>
                   <div>
@@ -2524,7 +2524,7 @@ export default function AdminDashboard() {
                       <div key={u.id} className="flex items-start justify-between gap-3 p-3 bg-amber-50/30 hover:bg-amber-50/60 transition-colors">
                         <div className="space-y-0.5 flex-1">
                           {u.textMl && (
-                            <p className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                            <p className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                               {u.textMl}
                             </p>
                           )}
@@ -2581,7 +2581,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setNewNews({ ...newNews, titleMl: e.target.value })}
                       placeholder="e.g. മാപ്പിളപ്പാട്ട് വേദി മാറ്റം"
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
-                      style={{ fontFamily: 'Noto Sans Malayalam' }}
+                      style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                     />
                   </div>
 
@@ -2608,7 +2608,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setNewNews({ ...newNews, contentMl: e.target.value })}
                       placeholder="വിശദവിവരങ്ങൾ ഇവിടെ എഴുതുക..."
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
-                      style={{ fontFamily: 'Noto Sans Malayalam' }}
+                      style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                     />
                   </div>
                 </div>
@@ -2663,14 +2663,14 @@ export default function AdminDashboard() {
                         </h3>
 
                         {item.titleMl && (
-                          <h4 className="text-gray-700 text-sm font-semibold" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                          <h4 className="text-gray-700 text-sm font-semibold" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                             {item.titleMl}
                           </h4>
                         )}
 
                         {item.content && <p className="text-gray-600 text-xs mt-1">{item.content}</p>}
                         {item.contentMl && (
-                          <p className="text-gray-600 text-xs" style={{ fontFamily: 'Noto Sans Malayalam' }}>
+                          <p className="text-gray-600 text-xs" style={{ fontFamily: 'Anek Malayalam, sans-serif' }}>
                             {item.contentMl}
                           </p>
                         )}
@@ -2979,7 +2979,7 @@ export default function AdminDashboard() {
                   }
                   placeholder="e.g. ഫറോക്ക്"
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
-                  style={{ fontFamily: 'Noto Sans Malayalam' }}
+                  style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                 />
               </div>
 
@@ -3088,7 +3088,7 @@ export default function AdminDashboard() {
                   }
                   placeholder="e.g. ജൂനിയർ"
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
-                  style={{ fontFamily: 'Noto Sans Malayalam' }}
+                  style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                 />
               </div>
 
@@ -3220,7 +3220,7 @@ export default function AdminDashboard() {
                     }
                     placeholder="e.g. മാപ്പിളപ്പാട്ട്"
                     className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-crimson"
-                    style={{ fontFamily: 'Noto Sans Malayalam' }}
+                    style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
                   />
                 </div>
 

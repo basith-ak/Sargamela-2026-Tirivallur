@@ -15,7 +15,7 @@ export default function NotFound() {
         <div className="text-8xl font-oswald font-black text-crimson mb-2">404</div>
         <h1
           className="text-2xl font-bold text-gray-800 mb-2"
-          style={{ fontFamily: 'Noto Sans Malayalam, sans-serif' }}
+          style={{ fontFamily: 'Anek Malayalam, sans-serif' }}
         >
           പേജ് കണ്ടെത്തിയില്ല
         </h1>
