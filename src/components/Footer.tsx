@@ -63,17 +63,6 @@ export default function Footer() {
           <p className="text-gray-400 text-xs">
             © 2026 MSM VADAKARA. All rights reserved.
           </p>
-          <p className="text-gray-500 text-xs">
-            Powered by{' '}
-            <a
-              href="https://elabins.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gold hover:text-gold-light font-semibold transition-colors"
-            >
-              elabins.com
-            </a>
-          </p>
         </div>
       </div>
     </footer>
