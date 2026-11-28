@@ -142,7 +142,12 @@ export default function ScoresPage() {
                   style={isTop3 ? getRankStyle(rank) : {}}
                 >
                   {/* Card header */}
-                  <div className="p-4">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedZone(isExpanded ? null : entry.zone.id)}
+                    aria-expanded={isExpanded}
+                    className="w-full p-4 text-left cursor-pointer hover:opacity-95 transition-opacity block"
+                  >
                     <div className="flex items-center gap-3">
                       {/* Rank */}
                       <div className={`font-oswald font-black text-3xl w-12 text-center flex-shrink-0 ${
@@ -199,16 +204,8 @@ export default function ScoresPage() {
                           POINTS
                         </div>
                       </div>
-
-                      {/* Expand chevron */}
-                      <button
-                        onClick={() => setExpandedZone(isExpanded ? null : entry.zone.id)}
-                        className={`p-1 rounded-lg ${isTop3 ? 'text-white/80 hover:bg-white/10' : 'text-gray-400 hover:bg-gray-100'}`}
-                      >
-                        {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                      </button>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Expanded content */}
                   {isExpanded && (
