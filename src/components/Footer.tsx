@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { Mail, Phone, Instagram, Youtube } from 'lucide-react';
+import { Phone } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -11,47 +10,18 @@ export default function Footer() {
         {/* Organization name */}
         <div className="text-center mb-4">
           <p className="font-oswald text-xl font-bold text-gold tracking-wide">
-            MSM VADAKARA
+            MSM THIRUVALLUR
           </p>
         </div>
 
         {/* Contact info */}
-        <div className="flex flex-wrap justify-center gap-6 mb-5">
+        <div className="flex flex-wrap justify-center gap-6 mb-6">
           <a
-            href="mailto:vadakaramsm@gmail.com"
-            className="flex items-center gap-2 text-gray-300 hover:text-gold transition-colors text-sm"
-          >
-            <Mail size={14} />
-            <span>vadakaramsm@gmail.com</span>
-          </a>
-          <a
-            href="tel:+919778202879"
+            href="tel:8086331457"
             className="flex items-center gap-2 text-gray-300 hover:text-gold transition-colors text-sm"
           >
             <Phone size={14} />
-            <span>+91 97782 02879</span>
-          </a>
-        </div>
-
-        {/* Social buttons */}
-        <div className="flex justify-center gap-3 mb-6">
-          <a
-            href="https://www.instagram.com/msm_vadakara?gwpx=OGk4MzlpemJsOWhq"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white px-5 py-2 rounded-lg font-oswald font-semibold tracking-wide transition-colors text-sm"
-          >
-            <Instagram size={16} />
-            Instagram
-          </a>
-          <a
-            href="https://youtube.com/@msmvadakara1516?si=XHtlk29UKK_ZtMmw"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 bg-crimson hover:bg-crimson-dark text-white px-5 py-2 rounded-lg font-oswald font-semibold tracking-wide transition-colors text-sm"
-          >
-            <Youtube size={16} />
-            YouTube
+            <span>8086331457</span>
           </a>
         </div>
 
@@ -61,7 +31,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="text-center space-y-1">
           <p className="text-gray-400 text-xs">
-            © 2026 MSM VADAKARA. All rights reserved.
+            © 2026 MSM THIRUVALLUR. All rights reserved.
           </p>
         </div>
       </div>

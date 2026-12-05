@@ -111,11 +111,11 @@ export default function AdminDashboard() {
   const [settingsForm, setSettingsForm] = useState({
     name: 'Sargamela 2026-27',
     edition: '2026-27',
-    organizer: 'MSM VADAKARA',
+    organizer: 'MSM THIRUVALLUR',
     status: 'Upcoming' as 'Upcoming' | 'Live' | 'Completed',
     bannerImage: '',
-    contactEmail: 'vadakaramsm@gmail.com',
-    contactPhone: '+91 97782 02879',
+    contactEmail: '',
+    contactPhone: '8086331457',
   });
 
   // Auth & Token verification
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
         setSettingsForm({
           name: currentDB.eventInfo.name || 'Sargamela 2026-27',
           edition: currentDB.eventInfo.edition || '2026-27',
-          organizer: currentDB.eventInfo.organizer || 'MSM VADAKARA',
+          organizer: currentDB.eventInfo.organizer || 'MSM THIRUVALLUR',
           status: currentDB.eventInfo.status || 'Upcoming',
           bannerImage: currentDB.eventInfo.bannerImage || '',
           contactEmail: currentDB.eventInfo.contactEmail || '',
@@ -1014,7 +1014,7 @@ export default function AdminDashboard() {
                   v2.0
                 </span>
               </div>
-              <p className="text-white/60 text-xs font-inter leading-tight">MSM VADAKARA Management</p>
+              <p className="text-white/60 text-xs font-inter leading-tight">MSM THIRUVALLUR Management</p>
             </div>
           </div>
 

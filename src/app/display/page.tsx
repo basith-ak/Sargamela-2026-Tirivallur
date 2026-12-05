@@ -89,7 +89,7 @@ export default function DisplayPage() {
               Sargamela 2026-27
             </div>
             <div className="text-gold text-xs tracking-widest" style={{ fontFamily: 'Oswald, sans-serif' }}>
-              MSM VADAKARA · Live Leaderboard
+              MSM THIRUVALLUR · Live Leaderboard
             </div>
           </div>
         </div>

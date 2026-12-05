@@ -3,15 +3,15 @@ import "./globals.css";
 import VisitorTracker from "@/components/VisitorTracker";
 
 export const metadata: Metadata = {
-  title: "Sargamela 2026 | MSM VADAKARA",
-  description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival organised by MSM VADAKARA",
-  keywords: "Sargamela, 2026, MSM, VADAKARA, Madrasa, Arts Festival, Scoreboard",
+  title: "Sargamela 2026 | MSM THIRUVALLUR",
+  description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival organised by MSM THIRUVALLUR",
+  keywords: "Sargamela, 2026, MSM, THIRUVALLUR, Madrasa, Arts Festival, Scoreboard",
   icons: {
     icon: '/logo.png',
     apple: '/logo.png',
   },
   openGraph: {
-    title: "Sargamela 2026-27 | MSM VADAKARA",
+    title: "Sargamela 2026-27 | MSM THIRUVALLUR",
     description: "Live scoreboard for Sargamela 2026-27 — Madrasa Arts Festival",
     type: "website",
   },
